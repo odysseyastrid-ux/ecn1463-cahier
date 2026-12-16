@@ -123,6 +123,13 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 .prof-in button{padding:9px 14px;background:var(--demand);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.prof-fig .head,.prof-fig .lid,.prof-fig.talking .mouth,.prof-badge.on{animation:none}}
 @media (max-width:520px){.prof-fig{width:88px}.prof-panel{bottom:120px}.prof-bubble{margin-bottom:56px;max-width:200px}}
+.clock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:12px}
+.clock .sheet{margin:0;padding:12px 14px}
+.big{font:700 clamp(1.8rem,6vw,2.6rem)/1.05 var(--mono);color:var(--demand);font-variant-numeric:tabular-nums}
+.sw-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sw-btns button{min-height:40px;padding:6px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--sheet);color:var(--ink);font-weight:700;cursor:pointer}
+.sw-btns button.go{background:var(--demand);color:#fff;border-color:var(--demand)}
+.cheer{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--ok-soft);border:2px solid var(--ok);font-weight:700;transition:opacity .4s}
 </style>
 </head>
 <body>
@@ -136,8 +143,62 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
     <div class="bar"><i id="prog"></i></div>
     <span id="progtxt" class="eyebrow">0 sur 0 compris</span>
   </div>
+  <div class="clock">
+    <div class="sheet key"><span class="eyebrow">Avant l’examen de 19 h</span><div class="big" id="cd">--:--:--</div></div>
+    <div class="sheet"><span class="eyebrow">Chronomètre de révision</span><div class="big" id="sw" style="color:var(--supply)">00:00</div>
+      <div class="sw-btns"><button class="go" id="sw-go">Démarrer</button><button id="sw-reset">Remettre à zéro</button><button id="sw-25">Bloc de 25 min</button></div></div>
+  </div>
+  <div class="cheer" id="cheer" role="status"></div>
 </header>
 
+<script>
+{
+/* Compte à rebours, chronomètre et encouragements */
+const pad=n=>String(n).padStart(2,'0');
+const cd=document.getElementById('cd');
+function tickCd(){
+  const now=new Date(), ex=new Date(now); ex.setHours(19,0,0,0);
+  let ms=ex-now;
+  if(ms<=0){cd.textContent='C’est l’heure !';return;}
+  const h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000), sec=Math.floor(ms%60000/1000);
+  cd.textContent=pad(h)+':'+pad(m)+':'+pad(sec);
+}
+tickCd(); setInterval(tickCd,1000);
+
+const sw=document.getElementById('sw'), go=document.getElementById('sw-go');
+let K='ecn-sw', st={run:false,start:0,acc:0,goal:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const elapsed=()=>st.acc+(st.run?Date.now()-st.start:0);
+function paint(){
+  let ms=elapsed();
+  if(st.goal){ms=Math.max(0,st.goal-ms);}
+  const t=Math.floor(ms/1000), h=Math.floor(t/3600);
+  sw.textContent=(h?h+':':'')+pad(Math.floor(t%3600/60))+':'+pad(t%60);
+  go.textContent=st.run?'Pause':(elapsed()?'Reprendre':'Démarrer');
+  if(st.goal && st.run && elapsed()>=st.goal){st.acc=st.goal;st.run=false;st.goal=0;save();cheer('Bloc de 25 minutes terminé. Bravo, prends 5 minutes de pause.');}
+}
+go.onclick=()=>{ if(st.run){st.acc=elapsed();st.run=false;} else {st.start=Date.now();st.run=true;} save(); paint(); };
+document.getElementById('sw-reset').onclick=()=>{st={run:false,start:0,acc:0,goal:0};save();paint();};
+document.getElementById('sw-25').onclick=()=>{st={run:true,start:Date.now(),acc:0,goal:25*60000};save();paint();cheer('C’est parti pour 25 minutes. Un seul onglet à la fois.');};
+setInterval(paint,500); paint();
+
+const MSG=[
+ 'Chaque question réussie avec le prof, c’est un réflexe de plus pour ce soir.',
+ 'Un bloc à la fois. Ce que tu fais maintenant compte plus que ce qu’il reste.',
+ 'Tu retiens en voyant : regarde un graphique 30 secondes, c’est déjà de la révision.',
+ 'Ton pain haricots est ton meilleur exemple. Relie chaque concept à lui.',
+ 'Rona et Sollio : 2 offres, et tu as la méthode en 5 étapes. Tu es prête.',
+ 'Une erreur maintenant, c’est un point gagné ce soir.',
+ 'Bois de l’eau, respire, puis une question avec le prof.',
+ 'Tu n’as pas besoin de tout savoir. Tu as besoin de bien relier tâche, séance et concept.'
+];
+const box=document.getElementById('cheer'); let i=Math.floor(Math.random()*MSG.length);
+function cheer(t){box.style.opacity=0; setTimeout(()=>{box.textContent=t; box.style.opacity=1;},300);}
+cheer(MSG[i]); setInterval(()=>{i=(i+1)%MSG.length; cheer(MSG[i]);},120000);
+window.ecnCheer=cheer;
+}
+</script>
 <div class="tabs"><div class="in">
   <button data-tab="exam">Examen</button>
   <button data-tab="s03">S03 Prix</button>
@@ -158,8 +219,8 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
     <strong>2.</strong> Quelles tâches le cours aurait pu aider, mais où tes connaissances semblent insuffisantes ou peu maîtrisées ?</p>
   </div>
   <div class="sheet key">
-    <span class="eyebrow">Mon conseil</span>
-    <p style="margin:.3em 0 0"><strong>Rona + Sollio</strong> : à elles deux, elles touchent S02, S03, S04, S05, S07, S09, S10 et S11, dont tes 3 séances clés. <strong>Grandio</strong> est l’alternative la plus proche de ton pain haricots (alimentation, promotions).</p>
+    <span class="eyebrow">Tes 2 offres</span>
+    <p style="margin:.3em 0 0"><strong>Rona + Sollio</strong> : à elles deux, elles touchent S02, S03, S04, S05, S07, S09, S10 et S11, dont tes 3 séances clés. Les 4 autres offres sont plus bas, pour comparer.</p>
   </div>
   <details open>
     <summary>Comment écrire ta réponse (3 min par offre)</summary>
@@ -170,6 +231,28 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
       <div class="check"><input type="checkbox" data-k="exam-plan"><span>Je sais comment écrire ma réponse</span></div>
     </div>
   </details>
+  <details>
+    <summary>Comment faire le lien toi-même (5 étapes)</summary>
+    <div class="body">
+      <p>1. Souligne le verbe et l’objet de la tâche. Ex. : « <strong>optimiser les prix</strong> ».<br>
+      2. Demande-toi quelle variable bouge : prix, quantité, coût, concurrence, contrat, international.<br>
+      3. Relie la variable à la séance avec la table ci-dessous.<br>
+      4. Écris une phrase : <em>tâche → séance → concept → pourquoi</em>.<br>
+      5. Si la tâche demande un outil ou une méthode (logiciel, statistique, loi), c’est pour la question 2.</p>
+      <div class="sheet" style="margin:8px 0;padding:9px 12px;font-size:.95rem">
+        <strong>Marché, offre et demande, IHH</strong> → S02 · livre ch. 1<br>
+        <strong>Demande, prix, élasticité, budget</strong> → S03 · livre ch. 2<br>
+        <strong>Production, coûts, profit</strong> → S04 · livre ch. 3, partie 1<br>
+        <strong>Prix donné, Rm = Cm, seuils</strong> → S05 · livre ch. 3, partie 2<br>
+        <strong>Monopole, discrimination, oligopole, Nash</strong> → S07 · livre ch. 4, parties 2 et 3<br>
+        <strong>Travail, salaires, salaire minimum</strong> → S08 · livre ch. 6<br>
+        <strong>Concurrents, fournisseurs, chaîne de valeur, stratégies</strong> → S09 · livre ch. 4, partie 1<br>
+        <strong>Contrats, faire ou faire faire, mandat</strong> → S10 · livre ch. 3, partie 4<br>
+        <strong>Accords de libre-échange, règles d’origine</strong> → S11 · diapos de la séance
+      </div>
+      <div class="check"><input type="checkbox" data-k="exam-methode"><span>Je sais faire le lien seul·e</span></div>
+    </div>
+  </details>
   <div id="offres"></div>
 </div>
 
@@ -177,22 +260,26 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 /* Les 6 offres : tâches → séances, et tâches où le cours ne suffit pas */
 {
 const OFFRES=[
- {k:'exam2',n:'Rona – Analyste principal·e, prix de détail',tag:'Conseillée',
+ {k:'exam2',n:'Rona – Analyste principal·e, prix de détail',tag:'Ton offre 1',
+  ent:['Chaîne de quincailleries et de rénovation : magasins corporatifs et affiliés, enseignes RONA+, RONA et Dick’s Lumber','Clients : bricoleurs amateurs et professionnels de la construction','Le poste : analyste principal·e des prix, à Boucherville, relève du chef de service et soutient l’analyste des prix'],
+  cours:[['Structure du marché (S02, S07)','Quelques grandes chaînes de rénovation se surveillent : c’est un oligopole. Chaque prix de Rona dépend des prix des rivaux (équilibre de Nash).'],['Élasticité (S03)','Un client amateur compare les prix, sa demande est élastique. Un pro pressé l’est moins.'],['Discrimination par les prix (S07)','Prix différents pour amateurs et pros (3e degré), rabais selon le volume pour les entrepreneurs (2e degré).'],['Coûts et marge (S04, S05)','L’indicateur « marge brute » = prix − coût. Le bon prix suit la règle Rm = Cm.']],
   map:[
-   ['Concevoir des systèmes et modèles de prix pour optimiser les revenus','S03 élasticité-prix et recette totale ; S07 discrimination par les prix, Rm = Cm'],
-   ['Suivre les tendances consommateurs, l’inflation et les prix de la concurrence','S03 contrainte budgétaire (l’inflation réduit le pouvoir d’achat) ; S02 et S07 structure du marché, oligopole'],
+   ['Concevoir des systèmes et modèles de prix pour optimiser les revenus','S03 élasticité-prix et recette totale (livre ch. 2, §3.2) ; S07 discrimination par les prix, Rm = Cm (livre ch. 4, §2.1)'],
+   ['Suivre les tendances consommateurs, l’inflation et les prix de la concurrence','S03 contrainte budgétaire et prix relatif (livre ch. 2, §1.1 et §1.5) ; S02 IHH et S07 oligopole'],
    ['Analyser ventes, coûts et comportements d’achat','S03 choix du consommateur ; S04 coûts et marge (P − coût)'],
    ['Optimiser les prix selon la demande et l’évolution des coûts','S05 et S07 règle Rm = Cm ; S04 coût marginal'],
-   ['Position concurrentielle, rentabilité de la stratégie de prix','S09 5 forces de Porter ; S07 équilibre de Nash (guerre de prix)']],
+   ['Position concurrentielle, rentabilité de la stratégie de prix','S09 modèle des 5+1 forces, stratégies de domination par les coûts et de différenciation ; S07 oligopole, équilibre de Nash (livre ch. 4)']],
   manque:['SQL, Excel avancé et Power BI ou Tableau : outils, pas vus en cours','Tests A/B pour ajuster les prix : méthode statistique d’expérimentation','Modèles de prix sur de gros ensembles de données','Mentorat d’analystes : leadership, hors cours'],
   lien:'Pour toi : avec un pouvoir d’achat bas, la demande de pain haricots est élastique. Un prix trop haut fait fuir les clients.'},
- {k:'exam1',n:'Sollio Agriculture – Analyste de marché, chaîne d’approvisionnement',tag:'Conseillée',
+ {k:'exam1',n:'Sollio Agriculture – Analyste de marché, chaîne d’approvisionnement',tag:'Ton offre 2',
+  ent:['Le plus grand réseau agricole au Canada, créé par et pour les producteurs il y a plus de 100 ans : une coopérative','Bureaux à Montréal et St-Hubert, partenaires comme Olymel et BMR','Le poste : analyste de marché de la chaîne d’approvisionnement, relève du gestionnaire Affaires et optimisation'],
+  cours:[['Concurrence parfaite (S02, S05)','Les produits agricoles ressemblent à la concurrence parfaite : beaucoup de producteurs, produit homogène, prix donné (livre ch. 3, l’exemple des entreprises agricoles).'],['Chaîne de valeur et Porter (S09)','L’approvisionnement est la logistique entrante. Le pouvoir des fournisseurs pèse sur les coûts.'],['Gouvernance (S10)','Une coopérative appartient à ses producteurs : relation de mandat entre membres et gestionnaires, mécanismes de type clan (solidarité), coûts de transaction. Le livre (ch. 3, partie 4) parle justement des coopératives agricoles.'],['Mondialisation (S11)','Engrais, grains, transport : accords de libre-échange et règles d’origine touchent directement la chaîne. Le livre (ch. 3, partie 3) montre l’effet du libre-échange sur le prix du blé.']],
   map:[
    ['Suivre les tendances du marché mondial et régional : demande, capacité des fournisseurs','S02 offre et demande ; S03 demande ; S11 mondialisation'],
-   ['Facteurs géopolitiques','S11 libre-échange, barrières tarifaires, avantages comparatifs'],
-   ['Évaluer le paysage concurrentiel, menaces et opportunités','S09 5 forces de Porter ; S02 IHH et concentration ; S07 oligopole'],
-   ['Soutenir les négociations avec les fournisseurs','S09 pouvoir des fournisseurs ; S10 coûts de transaction et contrats ; S07 théorie des jeux'],
-   ['Suivre les économies de coûts','S04 coût moyen, coût marginal, profit économique'],
+   ['Facteurs géopolitiques','S11 intégration régionale, accords de libre-échange (ACEUM, AECG), règles d’origine, barrières tarifaires et non tarifaires'],
+   ['Évaluer le paysage concurrentiel, menaces et opportunités','S09 5+1 forces et groupes stratégiques ; S02 IHH (livre ch. 1)'],
+   ['Soutenir les négociations avec les fournisseurs','S09 pouvoir de négociation des fournisseurs ; S10 coûts de transaction (Williamson : spécificité des actifs, fréquence, incertitude, durée), faire ou faire faire (livre ch. 3, §4.1)'],
+   ['Suivre les économies de coûts','S04 coût moyen, coût marginal (livre ch. 3, §1.1) ; S10 et S11 économies d’échelle et d’envergure'],
    ['Stratégies tirées de l’analyse du marché','S09 chaîne de valeur (logistique entrante)']],
   manque:['Tableaux de bord et bases de données (Power BI, Tableau)','Indicateurs logistiques (OTD, ADL) : vocabulaire de la chaîne d’approvisionnement','Prévisions de marché à court et long terme : méthodes statistiques','Réglementations et conformité de l’industrie'],
   lien:'Pour toi : l’achat et le transport des haricots, c’est ta logistique entrante. Peu de fournisseurs = pouvoir des fournisseurs fort.'},
@@ -230,18 +317,22 @@ const OFFRES=[
   manque:['Modèles prévisionnels','Démarches réglementaires et demandes de permis','Gestion de projets transversaux, PowerPoint']}
 ];
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-document.getElementById('offres').innerHTML=OFFRES.map(o=>`
- <details${o.tag==='Conseillée'?' open':''}>
+const top=OFFRES.filter(o=>o.tag.startsWith('Ton offre')), rest=OFFRES.filter(o=>!o.tag.startsWith('Ton offre'));
+const card=o=>`
+ <details${o.tag.startsWith('Ton offre')?' open':''}>
   <summary>${esc(o.n)}${o.tag?` · <span style="color:var(--demand)">${o.tag}</span>`:''}</summary>
   <div class="body">
-   <p class="eyebrow" style="margin:10px 0 4px">Question 1 : tâche → séance</p>
+   ${o.ent?`<p class="eyebrow" style="margin:10px 0 4px">L’entreprise</p><div class="sheet" style="margin:6px 0;padding:9px 12px">${o.ent.map(e=>'• '+esc(e)).join('<br>')}</div>`:''}
+   ${o.cours?`<p class="eyebrow" style="margin:14px 0 4px">En quoi elle est liée au cours</p>${o.cours.map(([t,d])=>`<div class="sheet key" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--demand)"><strong>${esc(t)}</strong><br>${esc(d)}</div>`).join('')}`:''}
+   <p class="eyebrow" style="margin:14px 0 4px">Question 1 : tâche → séance</p>
    ${o.map.map(([t,s])=>`<div class="sheet" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--shadow)"><strong>${esc(t)}</strong><br><span style="color:var(--demand)">→ ${esc(s)}</span></div>`).join('')}
    <p class="eyebrow" style="margin:14px 0 4px">Question 2 : connaissances insuffisantes</p>
    <div class="sheet warn" style="margin:6px 0;padding:9px 12px">${o.manque.map(m=>'• '+esc(m)).join('<br>')}</div>
    ${o.lien?`<p style="margin:8px 0 0"><em>${esc(o.lien)}</em></p>`:''}
    <div class="check"><input type="checkbox" data-k="${o.k}"><span>Je peux expliquer cette offre sans regarder</span></div>
   </div>
- </details>`).join('');
+ </details>`;
+document.getElementById('offres').innerHTML=top.map(card).join('')+`<details><summary>Les 4 autres offres (pour comparer)</summary><div class="body">${rest.map(card).join('')}</div></details>`;
 }
 </script>
 
@@ -516,19 +607,34 @@ const Q = [
  {id:'m4',s:'S07',q:"Pour discriminer par les prix, il faut :",o:["pouvoir de marché + marchés séparés + élasticités différentes","beaucoup de concurrents","un produit homogène"],a:0,w:"Sans pouvoir de marché, pas de choix du prix. Sans séparation, les clients revendent (arbitrage)."},
  {id:'m5',s:'S07',q:"Équilibre de Nash :",o:["personne n’a intérêt à changer seul de stratégie","le meilleur résultat pour tous","quand une entreprise domine"],a:0,w:"Nash ≠ optimal pour tous. Le dilemme du prisonnier : DALOVAAS et son rival baissent tous les deux leurs prix et gagnent moins."},
  {id:'m6',s:'S07',q:"Oligopole =",o:["peu d’entreprises interdépendantes","une seule entreprise","beaucoup de petits vendeurs"],a:0,w:"Peu d’acteurs qui se surveillent : chacun réagit aux prix de l’autre."},
- {id:'p1',s:'S09',q:"Lequel n’est PAS une des 5 forces de Porter ?",o:["Le gouvernement","Les produits de substitution","Le pouvoir des fournisseurs"],a:0,w:"Les 5 : rivalité, nouveaux entrants, substituts, clients, fournisseurs. Le gouvernement n’en fait pas partie."},
+ {id:'p1',s:'S09',q:"Dans le modèle des 5+1 forces vu en S09, lequel n’est PAS une force ?",o:["La rémunération des dirigeants","La menace des produits de substitution","Le pouvoir de négociation des fournisseurs"],a:0,w:"Les forces : rivalité, nouveaux entrants, substituts, clients, fournisseurs, plus une 6e force. Vérifie sur ta diapo 3 de S09 si c’est l’État ou la croissance de la demande."},
  {id:'p2',s:'S09',q:"N’importe qui peut ouvrir un stand de pain haricots demain. Quelle force est forte ?",o:["Menace des nouveaux entrants","Pouvoir des fournisseurs","Produits de substitution"],a:0,w:"Peu de barrières à l’entrée = menace des entrants forte. Ton arme : la différenciation (service, marque, mouvement)."},
  {id:'p3',s:'S09',q:"Le beignet-haricot, le pain-omelette ou le riz du midi sont pour ton pain haricots des…",o:["produits de substitution","nouveaux entrants","fournisseurs"],a:0,w:"Un substitut répond au même besoin (manger vite et pas cher) avec un autre produit."},
- {id:'p4',s:'S09',q:"Dans la chaîne de valeur, l’achat et le transport des haricots, c’est…",o:["une activité principale (logistique entrante)","une activité de soutien","hors chaîne de valeur"],a:0,w:"Principales : logistique entrante, production, logistique sortante, marketing-vente, service. Soutien : RH, technologie, approvisionnement, infrastructure."},
+ {id:'p4',s:'S09',q:"Stratégies génériques : au lancement d’un produit, la plus indiquée est souvent…",o:["la différenciation","la domination par les coûts","aucune stratégie"],a:0,w:"Au début, on se distingue (différenciation). En déclin, on se bat sur les coûts. Les deux se combinent souvent."},
+ {id:'p5',s:'S09',q:"Dans la chaîne de valeur, l’achat et le transport des haricots, c’est…",o:["une activité principale (logistique d’entrée)","une activité de soutien","hors chaîne de valeur"],a:0,w:"Principales : logistique d’entrée, production, logistique de sortie, vente, service. Soutien : RH, technologie, approvisionnement, infrastructure."},
+ {id:'r1',s:'S05',q:"Vrai ou faux : en courte période, le seuil de fermeture est le minimum du coût variable moyen.",o:["Vrai","Faux"],a:0,w:"Vrai. À court terme, les coûts fixes sont déjà payés : on ferme si P < min CVM. À long terme, tout est variable, donc le seuil devient le minimum du coût moyen."},
+ {id:'r2',s:'S07',q:"Vrai ou faux : un monopole peut fixer un prix aussi élevé qu’il veut.",o:["Faux","Vrai"],a:0,w:"Faux. Il reste contraint par la courbe de demande : plus le prix monte, moins il vend. Il choisit Q où Rm = Cm, puis lit P sur la demande."},
+ {id:'r3',s:'S07',q:"Un tarif réduit pour enfants et aînés au cinéma, c’est une discrimination…",o:["de 3e degré (par groupe)","parfaite (1er degré)","ce n’est pas de la discrimination"],a:0,w:"Un groupe identifiable (âge) = 3e degré. Parfaite = chaque client paie son prix maximum, comme un taxi qui négocie chaque course."},
+ {id:'r4',s:'S07',q:"Par rapport à la concurrence parfaite, un oligopole tend à…",o:["sous-produire et vendre trop cher","surproduire et vendre trop cher","produire autant au même prix"],a:0,w:"Moins de concurrence = moins de quantité et prix plus élevé. Le cartel pousse encore plus vers le résultat du monopole."},
+ {id:'r5',s:'S07',q:"Dans le dilemme du prisonnier…",o:["l’intérêt personnel mène à un résultat collectif moins bon","le bien du groupe l’emporte","la société est toujours gagnante"],a:0,w:"Chacun choisit sa meilleure option, et tous finissent moins bien qu’en coopérant. C’est la tension coopération / intérêt personnel de l’oligopole."},
+ {id:'r6',s:'S08',q:"Une hausse du salaire : l’effet total sur les heures travaillées est…",o:["ambigu : effet de substitution contre effet de revenu","toujours une hausse","toujours une baisse"],a:0,w:"Substitution : le loisir coûte plus cher, on travaille plus. Revenu : on est plus riche, on prend plus de loisir. Le résultat dépend de l’élasticité."},
+ {id:'r7',s:'S08',q:"Un salaire minimum au-dessus de l’équilibre, combiné à des cotisations sociales, crée…",o:["encore plus de chômage","moins de chômage","aucun effet"],a:0,w:"Les deux font monter le coût du travail : la demande de travail des entreprises baisse, l’écart avec l’offre (chômage) s’agrandit."},
+ {id:'r8',s:'S10',q:"Lequel n’est PAS un coût de transaction ?",o:["Les salaires","La recherche de fournisseurs","La rédaction des contrats"],a:0,w:"Les salaires sont un coût de production. Coûts de transaction : recherche, contrats, litiges, contrôle."},
+ {id:'r9',s:'S10',q:"Si les coûts de transaction avec un fournisseur deviennent très élevés, la théorie suggère…",o:["d’internaliser (acquérir ou faire soi-même)","d’externaliser davantage","de ne rien changer"],a:0,w:"Coûts de transaction élevés = le marché coûte cher, on intègre. Coûts de complexité (mandat) élevés = on externalise."},
+ {id:'r10',s:'S10',q:"Selon Williamson, les coûts de transaction augmentent avec…",o:["la spécificité des actifs, la fréquence, l’incertitude et la durée","le nombre d’employés seulement","le prix du produit"],a:0,w:"Retiens les 4 : spécificité des actifs, fréquence, incertitude, durée de vie de la transaction."},
+ {id:'r11',s:'S10',q:"Bonus, commissions et prix de transfert entre divisions sont des mécanismes de type…",o:["marché","hiérarchie","clan"],a:0,w:"Marché = prix et rémunération des résultats. Hiérarchie = règles, budgets, surveillance. Clan = valeurs, confiance, normes informelles."},
+ {id:'r12',s:'S11',q:"Quel degré d’intégration ajoute un tarif extérieur commun à la zone de libre-échange ?",o:["L’union douanière","Le marché commun","L’union politique"],a:0,w:"Les 5 degrés : zone de libre-échange, union douanière, marché commun, union économique et monétaire, union politique."},
+ {id:'r13',s:'S11',q:"Les règles d’origine servent à…",o:["dire quand un produit est « originaire » de la zone et profite des droits réduits","fixer le salaire minimum","mesurer la concentration"],a:0,w:"Sans règle d’origine, un pays tiers pourrait passer par le membre au tarif le plus bas. Pour Sollio : ACEUM et AECG."},
  {id:'x1',s:'Offres',q:"Rona : « concevoir des modèles de prix pour optimiser les revenus ». Quelles séances ?",o:["S03 (élasticité) + S07 (discrimination, Rm = Cm)","S08 + S10","S02 + S11"],a:0,w:"Optimiser les revenus = savoir comment Q réagit à P (ε, S03) et fixer le bon prix par segment (S07)."},
  {id:'x2',s:'Offres',q:"Rona : « exécuter des tests A/B pour ajuster les prix ». Pour la question 2 de l’examen, c’est…",o:["une connaissance insuffisante : méthode statistique","couvert par S05","couvert par S09"],a:0,w:"Le cours explique pourquoi le prix change la demande, pas comment mener une expérience statistique. Dis-le et propose une formation en statistique."},
  {id:'x3',s:'Offres',q:"Sollio : « soutenir les négociations avec les fournisseurs ». Quelles séances ?",o:["S09 (pouvoir des fournisseurs) + S10 (coûts de transaction, contrats)","S03 + S05","S04 seulement"],a:0,w:"Négocier = rapport de force (Porter, S09) et coûts de recherche, négociation, contrôle (S10)."},
  {id:'x4',s:'Offres',q:"Sollio : « analyser les facteurs géopolitiques de la chaîne d’approvisionnement ». Quelle séance ?",o:["S11 mondialisation et libre-échange","S03 consommation","S08 salaire minimum"],a:0,w:"Tarifs, barrières, avantages comparatifs : c’est S11."},
  {id:'x5',s:'Offres',q:"Sollio : « évaluer le paysage concurrentiel ». Quels outils du cours ?",o:["S09 Porter + S02 IHH","S04 coût moyen","S10 mandat"],a:0,w:"Porter pour les forces en jeu, IHH pour mesurer la concentration du marché."},
- {id:'x6',s:'Offres',q:"Molson Coors : « tarification des clients et rabais ». Quel concept ?",o:["Discrimination de 2e degré (rabais selon la quantité)","Concurrence parfaite","Salaire minimum"],a:0,w:"Un rabais qui dépend du volume acheté = 2e degré (S07)."},
- {id:'x7',s:'Offres',q:"Grandio : « analyser les résultats des promotions ». Quelles séances ?",o:["S03 (élasticité) + S04 (profit)","S10 + S11","S08 seulement"],a:0,w:"Une promo marche si la hausse des quantités (ε) compense la baisse de prix, et si le profit monte (S04)."},
+ {id:'x6',s:'Offres',q:"Rona : « suivre les prix de la concurrence et la position concurrentielle ». Quelles séances ?",o:["S07 (oligopole, Nash) + S09 (Porter, rivalité)","S08 + S11","S05 seulement"],a:0,w:"Quelques grands détaillants qui se surveillent = oligopole (S07). La rivalité entre concurrents est une des 5 forces (S09)."},
+ {id:'x7',s:'Offres',q:"Rona : « suivre l’inflation et les tendances des consommateurs ». Quelle séance ?",o:["S03 contrainte budgétaire (pouvoir d’achat)","S10 coûts de transaction","S02 IHH"],a:0,w:"L’inflation fait reculer la droite de budget réelle : les clients achètent moins ou cherchent des substituts (S03)."},
  {id:'x8',s:'Offres',q:"Sollio : quelle tâche est une connaissance insuffisante ?",o:["Développer des tableaux de bord Power BI","Évaluer la concurrence","Suivre la demande"],a:0,w:"Un outil logiciel n’est pas enseigné. Dis ce qui manque et comment le combler (formation Power BI)."},
- {id:'x9',s:'Offres',q:"Randstad : « aligner les effectifs avec les besoins de l’organisation ». Quelle séance ?",o:["S08 marché du travail, facteurs de production","S03 consommation","S11 libre-échange"],a:0,w:"Le travail est un facteur de production : demande de travail, salaire, productivité (S08)."},
+ {id:'x9',s:'Offres',q:"Sollio : « élaborer des prévisions de marché à court et long terme ». Pour la question 2 de l’examen, c’est…",o:["en partie insuffisant : le cours donne la demande, pas les méthodes de prévision","entièrement couvert par S05","hors sujet"],a:0,w:"Le cours explique ce qui fait bouger la demande (S03, S11). Les modèles statistiques de prévision ne sont pas vus : dis-le."},
+ {id:'x11',s:'Offres',q:"Méthode : une tâche dit « négocier les contrats avec les transporteurs ». Quelle variable bouge, et quelle séance ?",o:["Contrats → S10 coûts de transaction","Prix → S03","Travail → S08"],a:0,w:"Le mot-clé est « contrats » : coûts de recherche, de négociation et de contrôle (S10)."},
  {id:'x10',s:'Offres',q:"Sollio : « suivre les économies de coûts ». Quelle séance ?",o:["S04 coûts (moyen, marginal) et profit","S07 Nash","S02 IHH"],a:0,w:"Économies de coûts = baisse du CT ou du coût moyen (S04)."}
 ];
 
@@ -609,7 +715,7 @@ function say(text, {point=false, bubbleOnly=false}={}){
 /* Choix de la prochaine question : séance la plus faible d'abord */
 function weakest(){
   let best=null, worst=-1;
-  for(const s of ['S03','S07','S09','Offres']){
+  for(const s of ['S03','S05','S07','S08','S09','S10','S11','Offres']){
     const r=st.sess[s]||{ok:0,bad:0};
     const score=(r.bad+1)/(r.ok+r.bad+2);
     if(score>worst){worst=score;best=s;}
@@ -647,7 +753,8 @@ function answer(q,ok,btn,box,ans){
   const r=st.sess[q.s]||(st.sess[q.s]={ok:0,bad:0}); ok?r.ok++:r.bad++;
   save();
   fig.classList.toggle('happy',ok);
-  const msg=(ok?"Exact. ":"Pas tout à fait. ")+q.w;
+  const BRAVO=["Exact, bien joué !","Oui ! Tu progresses.","Parfait, tu l’as.","Exact. Tu vois que tu sais ?"];
+  const msg=(ok?BRAVO[Math.floor(Math.random()*BRAVO.length)]+" ":"Pas grave, c’est comme ça qu’on apprend. ")+q.w;
   add(msg.replace(/</g,'&lt;'), ok?'good':'bad');
   animate(msg); speak(msg);
   const go=TABS[q.s];
@@ -668,7 +775,7 @@ function changeVoice(){
   say("Voici ma voix numéro "+(st.voiceIdx+1)+" sur "+voices.length+". Clique encore pour en essayer une autre.");
 }
 function faibles(){
-  const rows=['S03','S07','S09','Offres'].map(s=>{const r=st.sess[s]||{ok:0,bad:0};const n=r.ok+r.bad;return {s,n,ok:r.ok,bad:r.bad};});
+  const rows=['S03','S05','S07','S08','S09','S10','S11','Offres'].map(s=>{const r=st.sess[s]||{ok:0,bad:0};const n=r.ok+r.bad;return {s,n,ok:r.ok,bad:r.bad};});
   const tried=rows.filter(r=>r.n);
   if(!tried.length){say("Je ne te connais pas encore assez, "+NOM+". Réponds à 3 questions et je te dirai où tu bloques.");return;}
   const txt=rows.map(r=>r.s+" : "+(r.n? r.ok+"/"+r.n+" justes":"pas encore testé")).join(" · ");
@@ -678,7 +785,7 @@ function faibles(){
 }
 function plan(){
   show('exam');
-  say("Plan simple, "+NOM+" : 1) onglet Examen, ouvre Rona et Sollio. 2) Lis chaque tâche et sa séance. 3) Révise S03, S07 et S09. 4) Je te teste sur les vraies tâches des offres.",{point:true});
+  say("Plan simple, "+NOM+" : 1) onglet Examen, tes 2 offres sont Rona et Sollio. 2) Lis chaque tâche et sa séance. 3) Révise S03, S07 et S09. 4) Je te teste sur les vraies tâches des offres.",{point:true});
 }
 function handle(text){
   const t=text.toLowerCase();
@@ -783,7 +890,7 @@ setInterval(()=>{
 
 /* Le prof commente quand tu changes d'onglet */
 const TIP={
-  exam:"Onglet Examen. Mon conseil : Rona et Sollio. Pour chaque tâche : séance, concept, pourquoi. Puis 2 ou 3 tâches où le cours ne suffit pas.",
+  exam:"Onglet Examen. Tes 2 offres : Rona et Sollio. Pour chaque tâche : séance, concept, pourquoi. Puis 2 ou 3 tâches où le cours ne suffit pas.",
   s03:"S03 : regarde la droite de budget. Prix qui change = pivot. Revenu qui change = déplacement parallèle.",
   s07:"S07 : attention au piège. RM = P, mais Rm < P. Et le monopole choisit Rm = Cm.",
   s09:"S09 : 5 forces de Porter. Fais-les avec ton pain haricots, tu les retiendras.",
