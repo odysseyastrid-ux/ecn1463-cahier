@@ -207,6 +207,7 @@ window.ecnCheer=cheer;
   <button data-tab="s04">S04 Coûts</button>
   <button data-tab="s05">S05 CP</button>
   <button data-tab="quiz">Quiz</button>
+  <button data-tab="film">🎬 Film</button>
 </div></div>
 
 <main class="wrap">
@@ -410,6 +411,90 @@ document.getElementById('offres').innerHTML=top.map(card).join('')+`<details><su
   </div>
 </div>
 
+<!-- ===== Film de l'examen (motion design) : bloc ajouté, ne modifie rien d'autre ===== -->
+<style>
+#tab-film .fl-stage{background:var(--sheet);border:2px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--shadow);overflow:hidden}
+#tab-film svg{display:block;width:100%;height:auto}
+#tab-film .fl-t{fill:var(--ink);font:600 15px var(--body)}
+#tab-film .fl-s{fill:var(--muted);font:600 12px var(--mono)}
+#tab-film .fl-big{fill:var(--ink);font:800 22px var(--display)}
+#tab-film .fl-ax{stroke:var(--ink);stroke-width:2.5;fill:none}
+#tab-film .fl-dash{stroke:var(--muted);stroke-width:2;stroke-dasharray:6 6;fill:none}
+#tab-film .fl-d{stroke:var(--demand);stroke-width:4;fill:none;stroke-linecap:round}
+#tab-film .fl-o{stroke:var(--supply);stroke-width:4;fill:none;stroke-linecap:round}
+#tab-film .fl-g{stroke:var(--ok);stroke-width:4;fill:none;stroke-linecap:round}
+#tab-film .fl-r{stroke:var(--bad);stroke-width:4;fill:none;stroke-linecap:round}
+#tab-film .fl-k{stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round}
+#tab-film .fl-fd{fill:var(--demand)} #tab-film .fl-fo{fill:var(--supply)}
+#tab-film .fl-fg{fill:var(--ok)} #tab-film .fl-fr{fill:var(--bad)} #tab-film .fl-fk{fill:var(--ink)}
+#tab-film .fl-box{fill:var(--sheet);stroke:var(--ink);stroke-width:2.5}
+#tab-film .fl-boxd{fill:var(--demand-soft);stroke:var(--demand);stroke-width:2.5}
+#tab-film .fl-boxo{fill:var(--supply-soft);stroke:var(--supply);stroke-width:2.5}
+#tab-film .fl-boxg{fill:var(--ok-soft);stroke:var(--ok);stroke-width:2.5}
+#tab-film .fl-boxr{fill:var(--bad-soft);stroke:var(--bad);stroke-width:2.5}
+#tab-film .fl-boxh{fill:var(--hl);stroke:var(--ink);stroke-width:2.5}
+#tab-film .fl-draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:fl-draw 1.5s ease forwards}
+#tab-film .fl-pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:fl-pop .55s cubic-bezier(.3,1.6,.5,1) forwards}
+#tab-film .fl-fade{opacity:0;animation:fl-fade .6s ease forwards}
+#tab-film .fl-gone{animation:fl-gone .6s ease forwards}
+#tab-film .fl-pulse{transform-box:fill-box;transform-origin:center;animation:fl-pulse 1.2s ease-in-out infinite}
+#tab-film .fl-drop{opacity:0;animation:fl-drop .6s cubic-bezier(.3,1.4,.5,1) forwards}
+#tab-film .fl-grow{transform-box:fill-box;transform-origin:left center;transform:scaleX(1);animation:fl-grow 1s ease forwards}
+#tab-film .fl-shut{transform-box:fill-box;transform-origin:top center;transform:scaleY(0);animation:fl-shut .8s ease forwards}
+#tab-film .fl-tilt{transform-origin:320px 170px;animation:fl-tilt 1s ease forwards}
+#tab-film .fl-hop{animation:fl-hop .9s ease-in-out infinite}
+@keyframes fl-draw{to{stroke-dashoffset:0}}
+@keyframes fl-pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+@keyframes fl-fade{to{opacity:1}}
+@keyframes fl-gone{to{opacity:.12}}
+@keyframes fl-pulse{50%{transform:scale(1.35)}}
+@keyframes fl-drop{from{opacity:0;transform:translateY(-60px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fl-grow{from{transform:scaleX(1)}to{transform:scaleX(var(--to,1))}}
+@keyframes fl-shut{to{transform:scaleY(1)}}
+@keyframes fl-tilt{to{transform:rotate(-9deg)}}
+@keyframes fl-hop{50%{transform:translateY(-6px)}}
+#tab-film .fl-lines p{margin:6px 0;opacity:0;transform:translateY(8px);animation:fl-line .5s ease forwards}
+@keyframes fl-line{to{opacity:1;transform:none}}
+#tab-film .fl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#tab-film .fl-dots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#tab-film .fl-dots button{width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:var(--sheet);font-weight:700;cursor:pointer;color:var(--ink)}
+#tab-film .fl-dots button.on{background:var(--ink);color:var(--paper)}
+#tab-film .fl-dots button.star{background:var(--hl)}
+#tab-film .fl-ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#tab-film .fl-ctrl button,#tab-film .fl-quiz button{padding:9px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--sheet);color:var(--ink);font-weight:700;cursor:pointer;font-size:.95rem}
+#tab-film .fl-ctrl button.main{background:var(--ink);color:var(--paper)}
+#tab-film .fl-quiz{opacity:0;animation:fl-line .5s ease forwards}
+#tab-film .fl-quiz .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#tab-film .fl-quiz button.ok{background:var(--ok-soft);border-color:var(--ok)}
+#tab-film .fl-quiz button.ko{background:var(--bad-soft);border-color:var(--bad);animation:fl-shake .4s}
+@keyframes fl-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#tab-film .fl-trap{display:inline-block;background:var(--hl);border:2px solid var(--ink);border-radius:6px;padding:0 6px;font-weight:700}
+#tab-film .fl-confetti{position:fixed;width:10px;height:14px;top:-20px;z-index:60;pointer-events:none;animation:fl-fall 1.6s ease-in forwards}
+@keyframes fl-fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){#tab-film *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style>
+<div class="tab" id="tab-film">
+  <div class="sheet key">
+    <div class="fl-top">
+      <div><span class="eyebrow">Le film de ton examen · 9 épisodes · environ 12 min</span>
+      <h2 id="fl-title">Épisode 1</h2></div>
+      <strong id="fl-score">⭐ 0 sur 9</strong>
+    </div>
+    <div class="fl-dots" id="fl-dots"></div>
+  </div>
+  <div class="fl-stage" id="fl-stage"></div>
+  <div class="sheet">
+    <span class="eyebrow" id="fl-step">Épisode 1 sur 9</span>
+    <div class="fl-lines" id="fl-lines"></div>
+    <div id="fl-quiz"></div>
+    <div class="fl-ctrl">
+      <button id="fl-prev">◀ Précédent</button>
+      <button id="fl-replay">↻ Rejouer</button>
+      <button id="fl-next" class="main">Suivant ▶</button>
+      <button id="fl-voice">🔇 Narration</button>
+    </div>
+  </div>
+</div>
 </main>
 
 <footer>Cahier pour Astrid · Examen 16 décembre 2026 à 19h</footer>
@@ -607,7 +692,7 @@ const Q = [
  {id:'m4',s:'S07',q:"Pour discriminer par les prix, il faut :",o:["pouvoir de marché + marchés séparés + élasticités différentes","beaucoup de concurrents","un produit homogène"],a:0,w:"Sans pouvoir de marché, pas de choix du prix. Sans séparation, les clients revendent (arbitrage)."},
  {id:'m5',s:'S07',q:"Équilibre de Nash :",o:["personne n’a intérêt à changer seul de stratégie","le meilleur résultat pour tous","quand une entreprise domine"],a:0,w:"Nash ≠ optimal pour tous. Le dilemme du prisonnier : DALOVAAS et son rival baissent tous les deux leurs prix et gagnent moins."},
  {id:'m6',s:'S07',q:"Oligopole =",o:["peu d’entreprises interdépendantes","une seule entreprise","beaucoup de petits vendeurs"],a:0,w:"Peu d’acteurs qui se surveillent : chacun réagit aux prix de l’autre."},
- {id:'p1',s:'S09',q:"Dans le modèle des 5+1 forces vu en S09, lequel n’est PAS une force ?",o:["La rémunération des dirigeants","La menace des produits de substitution","Le pouvoir de négociation des fournisseurs"],a:0,w:"Les forces : rivalité, nouveaux entrants, substituts, clients, fournisseurs, plus une 6e force. Vérifie sur ta diapo 3 de S09 si c’est l’État ou la croissance de la demande."},
+ {id:'p1',s:'S09',q:"Dans le modèle des 5+1 forces vu en S09, lequel n’est PAS une force ?",o:["La rémunération des dirigeants","La menace des produits de substitution","Le pouvoir de négociation des fournisseurs"],a:0,w:"Les forces : rivalité, nouveaux entrants, substituts, clients, fournisseurs, plus une 6e force. Dans ton cours (diapo 3 de S09), la 6e force est la croissance et la volatilité de la demande."},
  {id:'p2',s:'S09',q:"N’importe qui peut ouvrir un stand de pain haricots demain. Quelle force est forte ?",o:["Menace des nouveaux entrants","Pouvoir des fournisseurs","Produits de substitution"],a:0,w:"Peu de barrières à l’entrée = menace des entrants forte. Ton arme : la différenciation (service, marque, mouvement)."},
  {id:'p3',s:'S09',q:"Le beignet-haricot, le pain-omelette ou le riz du midi sont pour ton pain haricots des…",o:["produits de substitution","nouveaux entrants","fournisseurs"],a:0,w:"Un substitut répond au même besoin (manger vite et pas cher) avec un autre produit."},
  {id:'p4',s:'S09',q:"Stratégies génériques : au lancement d’un produit, la plus indiquée est souvent…",o:["la différenciation","la domination par les coûts","aucune stratégie"],a:0,w:"Au début, on se distingue (différenciation). En déclin, on se bat sur les coûts. Les deux se combinent souvent."},
@@ -908,5 +993,147 @@ add((h<12?"Bonjour ":"Salut ")+NOM+", je suis Prof. Ngono. "+left()+". Je te pos
 setTimeout(()=>{say("On commence par une question ?",{point:true}); ask();},1800);
 })();
 </script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+if(!$('tab-film')) return;
+const KEY='ecn-film';
+const st=Object.assign({i:0,stars:{},voice:false},JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
+const d=s=>`style="animation-delay:${s}s"`;
+const T=(x,y,t,c='fl-t',a='start',dl=0)=>`<text x="${x}" y="${y}" class="${c} fl-fade" text-anchor="${a}" ${d(dl)}>${t}</text>`;
+const axes=(xl,yl)=>`<path class="fl-ax" d="M80,40 L80,300 L600,300"/><text x="86" y="34" class="fl-s">${yl}</text><text x="600" y="322" class="fl-s" text-anchor="end">${xl}</text>`;
+const stand=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-34" y="-10" width="68" height="44" rx="6" class="fl-boxo"/><path d="M-40,-10 L-30,-30 L30,-30 L40,-10 Z" class="fl-boxd"/><text x="0" y="18" text-anchor="middle" class="fl-s">PAIN</text></g>`;
+
+const EP=[
+{s:'S02',t:'Le marché du pain haricots',
+ svg:()=>axes('Quantité','Prix')+
+  `<path class="fl-d fl-draw" d="M100,60 L560,290"/><path class="fl-o fl-draw" ${d(.8)} d="M100,290 L560,60"/>`+
+  T(560,280,'Demande','fl-t','end',.6)+T(560,80,'Offre','fl-t','end',1.4)+
+  `<path class="fl-dash fl-fade" ${d(2)} d="M330,175 L80,175 M330,175 L330,300"/>`+
+  `<circle cx="330" cy="175" r="9" class="fl-fk fl-pop" ${d(1.9)}/>`+T(70,180,'P*','fl-t','end',2.2)+T(330,318,'Q*','fl-t','middle',2.2)+
+  `<path class="fl-r fl-fade" ${d(3.6)} d="M200,110 L460,110"/>`+T(330,100,'Prix trop haut = surplus','fl-t','middle',3.8)+
+  `<g class="fl-fade" ${d(1.9)}><circle cx="330" cy="175" r="16" class="fl-fk fl-pulse" opacity=".25"/></g>`,
+ lines:['La demande descend : plus c’est cher, moins tes clients achètent.','L’offre monte : plus c’est cher, plus les vendeurs veulent vendre.','L’équilibre est là où elles se croisent. Prix trop haut : surplus. Trop bas : pénurie.'],
+ q:'Ton prix est au-dessus de l’équilibre. Il y a…',o:['un surplus','une pénurie'],a:0,
+ w:'Au-dessus de P*, l’offre dépasse la demande : il reste du pain sur la table.'},
+{s:'S03',t:'Élasticité : tes clients partent ou restent ?',
+ svg:()=>{let g=stand(570,70,1.1)+`<g class="fl-pop" ${d(.3)}><rect x="150" y="40" width="150" height="40" rx="8" class="fl-boxh"/><text x="225" y="66" class="fl-t" text-anchor="middle">500 → 600 FCFA</text></g>`;
+  const row=(y,lab,leave,c,to)=>{let s=T(60,y-26,lab,'fl-t','start',.8);for(let k=0;k<10;k++){const x=80+k*30;const go=k>=10-leave;s+=`<circle cx="${x}" cy="${y}" r="10" class="fl-fd ${go?'fl-gone':''}" ${go?d(2+k*.12):''}/>`;}
+   s+=`<rect x="420" y="${y-14}" width="120" height="28" rx="5" class="${c} fl-grow" style="--to:${to};animation-delay:3.4s"/>`+T(420,y-22,'Recette totale','fl-s','start',3.2);return s;};
+  return g+row(160,'Élastique |ε| > 1 : beaucoup de substituts',5,'fl-boxr',.55)+row(260,'Inélastique |ε| < 1 : peu de substituts',1,'fl-boxg',1.35);},
+ lines:['|ε| > 1 : demande élastique. Si ton prix monte, ta recette totale baisse.','|ε| < 1 : demande inélastique. Si ton prix monte, ta recette totale monte.','Plus il y a de substituts autour de toi, plus la demande est élastique.'],
+ q:'Trois vendeuses de beignets sont juste à côté de toi. Si tu montes ton prix, ta recette totale…',o:['baisse sans doute','monte sans doute'],a:0,
+ w:'Beaucoup de substituts = demande élastique : les clients partent, la recette baisse.'},
+{s:'S05',t:'Concurrence parfaite : ouvrir ou fermer ?',
+ svg:()=>axes('Quantité','Coûts et prix')+
+  `<path class="fl-d fl-draw" d="M120,100 Q300,330 560,90"/>`+T(565,95,'CM','fl-t','start',1)+
+  `<path class="fl-o fl-draw" ${d(.5)} d="M120,170 Q260,360 520,140"/>`+T(525,145,'CVM','fl-t','start',1.4)+
+  `<path class="fl-k fl-draw" ${d(1)} d="M250,319 L400,89"/>`+T(405,92,'Cm','fl-t','start',2)+
+  `<path class="fl-g fl-draw" ${d(2.4)} d="M80,160 L600,160"/>`+T(596,152,'P > CM : profit','fl-t','end',2.6)+
+  `<path class="fl-o fl-draw" ${d(3.8)} d="M80,235 L600,235" style="stroke:var(--supply);animation-delay:3.8s"/>`+T(596,228,'CVM < P < CM : perte, je reste ouverte','fl-t','end',4)+
+  `<path class="fl-r fl-draw" ${d(5.2)} d="M80,285 L600,285"/>`+T(596,278,'P < min CVM : je ferme','fl-t','end',5.4)+
+  `<g transform="translate(470,10)">${stand(0,30,.8)}<rect x="-32" y="0" width="64" height="58" class="fl-boxr fl-shut" style="animation-delay:5.8s"/></g>`,
+ lines:['Le prix est donné par le marché : P = RM = Rm. Tu produis là où P = Cm.','Seuil de rentabilité : le minimum du coût moyen (CM).','Seuil de fermeture : le minimum du coût variable moyen (CVM), à court terme.'],
+ q:'Le prix tombe sous le minimum du CVM. À court terme, tu…',o:['fermes','restes ouverte'],a:0,
+ w:'Sous le min CVM, tu ne paies même pas tes coûts variables : mieux vaut fermer.'},
+{s:'S07',t:'Le monopole et son piège',
+ svg:()=>axes('Quantité','Prix')+
+  `<path class="fl-d fl-draw" d="M80,60 L560,300"/>`+T(470,240,'D = RM','fl-t','start',1)+
+  `<path class="fl-r fl-draw" ${d(.8)} d="M80,60 L320,300"/>`+T(300,290,'Rm','fl-t','end',1.6)+
+  `<path class="fl-k fl-draw" ${d(1.4)} d="M80,250 L560,200"/>`+T(560,192,'Cm','fl-t','end',2)+
+  `<circle cx="252" cy="232" r="9" class="fl-fr fl-pop" ${d(2.4)}/>`+T(262,250,'Rm = Cm','fl-t','start',2.6)+
+  `<path class="fl-dash fl-draw" ${d(3)} d="M252,232 L252,146"/><circle cx="252" cy="146" r="9" class="fl-fd fl-pop" ${d(3.8)}/>`+
+  `<path class="fl-dash fl-draw" ${d(4.2)} d="M252,146 L80,146"/>`+T(70,151,'P*','fl-t','end',4.6)+T(252,318,'Q*','fl-t','middle',3)+
+  `<g class="fl-pop" ${d(5.2)}><rect x="360" y="60" width="210" height="46" rx="8" class="fl-boxh"/><text x="465" y="90" class="fl-t" text-anchor="middle">RM = P, mais Rm &lt; P</text></g>`,
+ lines:['Le monopole choisit la quantité où Rm = Cm.','Puis il monte jusqu’à la demande pour lire son prix : P est au-dessus.','<span class="fl-trap">Piège</span> RM = P, mais Rm &lt; P. Et il reste limité par la demande.'],
+ q:'En monopole, laquelle est vraie ?',o:['Rm < P','RM < P','Rm = P'],a:0,
+ w:'La recette moyenne est le prix (RM = P). La recette marginale est plus basse (Rm < P).'},
+{s:'S07',t:'Oligopole : la guerre des prix',
+ svg:()=>{const c=(x,y,a,b,cls,dl)=>`<g class="fl-pop" ${d(dl)}><rect x="${x}" y="${y}" width="170" height="80" rx="8" class="${cls}"/><text x="${x+85}" y="${y+48}" class="fl-big" text-anchor="middle">${a} / ${b}</text></g>`;
+  return stand(110,60,.9)+T(110,115,'Toi','fl-t','middle',.2)+stand(530,60,.9)+T(530,115,'Voisine','fl-t','middle',.2)+
+  T(300,145,'Prix haut','fl-s','middle',.6)+T(470,145,'Baisse','fl-s','middle',.6)+T(205,195,'Prix haut','fl-s','end',.6)+T(205,280,'Baisse','fl-s','end',.6)+
+  c(215,155,10,10,'fl-boxg',1)+c(390,155,2,14,'fl-box',1.4)+c(215,240,14,2,'fl-box',1.8)+c(390,240,5,5,'fl-boxr',2.6)+
+  `<g class="fl-fade" ${d(3.2)}><rect x="386" y="236" width="178" height="88" rx="10" class="fl-r fl-pulse"/></g>`+
+  T(475,345,'Nash','fl-t','middle',3.4)+T(300,345,'Cartel : instable','fl-t','middle',4.2);},
+ lines:['Baisser ton prix rapporte plus, quoi que fasse ta voisine.','Résultat : les deux baissent. C’est l’équilibre de Nash, et chacune gagne moins (5 au lieu de 10).','S’entendre (cartel) paierait plus, mais chacune est tentée de tricher.'],
+ q:'Dans le dilemme du prisonnier, l’équilibre de Nash est…',o:['moins bon pour les deux que la coopération','le meilleur résultat pour les deux'],a:0,
+ w:'L’intérêt personnel mène à un résultat collectif moins bon : c’est tout le dilemme.'},
+{s:'S08',t:'Le salaire minimum',
+ svg:()=>axes('Emplois','Salaire')+
+  `<path class="fl-d fl-draw" d="M80,60 L560,300"/>`+T(560,290,'Demande de travail (entreprises)','fl-t','end',.8)+
+  `<path class="fl-o fl-draw" ${d(.6)} d="M80,300 L560,60"/>`+T(560,52,'Offre de travail (travailleurs)','fl-t','end',1.4)+
+  `<circle cx="320" cy="180" r="8" class="fl-fk fl-pop" ${d(1.8)}/>`+
+  `<path class="fl-k fl-draw" ${d(2.6)} d="M80,120 L600,120"/>`+T(86,112,'Salaire minimum','fl-t','start',2.8)+
+  `<path class="fl-r fl-draw" ${d(3.8)} d="M200,120 L440,120" style="stroke-width:10;animation-delay:3.8s"/>`+
+  `<g class="fl-pop" ${d(4.6)}><rect x="250" y="135" width="140" height="36" rx="8" class="fl-boxr"/><text x="320" y="159" class="fl-t" text-anchor="middle">Chômage</text></g>`,
+ lines:['Offre de travail : les travailleurs. Demande de travail : les entreprises.','Un salaire minimum au-dessus de l’équilibre : plus de gens veulent travailler, il y a moins de postes.','L’écart, c’est le chômage. Les cotisations sociales l’agrandissent.'],
+ q:'Ton salaire monte. Par l’effet de substitution, tu travailles…',o:['plus','moins'],a:0,
+ w:'Le loisir coûte plus cher, donc tu travailles plus. L’effet de revenu pousse en sens inverse : l’effet total est ambigu.'},
+{s:'S09',t:'Les 5+1 forces autour de ton stand',
+ svg:()=>{const f=(x,y,w,t,cls,dl)=>`<g class="fl-pop" ${d(dl)}><rect x="${x-w/2}" y="${y-22}" width="${w}" height="44" rx="8" class="${cls}"/><text x="${x}" y="${y+5}" class="fl-t" text-anchor="middle">${t}</text></g>`;
+  return f(320,150,170,'Rivalité','fl-boxh',.2)+
+  `<path class="fl-k fl-draw" ${d(.8)} d="M320,80 L320,126 M320,174 L320,220 M198,150 L233,150 M460,150 L407,150"/>`+
+  f(320,58,230,'Pouvoir des clients','fl-boxd',.8)+f(320,242,250,'Pouvoir des fournisseurs','fl-boxo',1.4)+
+  f(118,150,160,'Nouveaux entrants','fl-box',2)+f(525,150,130,'Substituts','fl-box',2.6)+
+  f(320,312,420,'+1 : croissance et volatilité de la demande','fl-boxg',3.6);},
+ lines:['Au centre, la rivalité entre concurrents. Autour, 4 forces.','Dans ton cours, la +1 est la croissance et la volatilité de la demande.','Ensuite : stratégie de coûts ou de différenciation, et chaîne de valeur.'],
+ q:'Dans ton cours, la +1 force de Porter, c’est…',o:['la croissance et la volatilité de la demande','l’État'],a:0,
+ w:'C’est écrit sur la diapo 3 de la séance 09 : croissance et volatilité de la demande.'},
+{s:'S10',t:'Faire ou faire faire ?',
+ svg:()=>{const w=(x,t,dl)=>`<g class="fl-drop" ${d(dl)}><rect x="${x-62}" y="96" width="124" height="34" rx="6" class="fl-boxo"/><text x="${x}" y="118" class="fl-s" text-anchor="middle">${t}</text></g>`;
+  return `<path class="fl-k" d="M320,170 L300,300 L340,300 Z" style="fill:var(--ink)"/>`+
+  `<g class="fl-tilt" style="animation-delay:4.4s"><path class="fl-k" d="M110,170 L530,170"/><path class="fl-k" d="M150,170 L150,200 M490,170 L490,200"/>`+
+  `<rect x="80" y="200" width="140" height="44" rx="8" class="fl-boxg"/><text x="150" y="228" class="fl-t" text-anchor="middle">Faire</text>`+
+  `<rect x="420" y="200" width="140" height="44" rx="8" class="fl-boxd"/><text x="490" y="228" class="fl-t" text-anchor="middle">Faire faire</text>`+
+  `<g transform="translate(0,-70)">${w(115,'Spécificité',1)}${w(185,'Fréquence',1.8)}</g>${w(115,'Incertitude',2.6)}${w(185,'Durée',3.4)}</g>`+
+  T(150,272,'hiérarchie : intégrer','fl-s','middle',4.8)+T(490,272,'marché : acheter','fl-s','middle',4.8);},
+ lines:['Coûts de transaction : chercher, négocier, rédiger et contrôler un contrat.','Williamson : spécificité des actifs, fréquence, incertitude, durée. Plus ils pèsent, plus le marché coûte cher.','Coûts de transaction élevés : on internalise, on fait soi-même.'],
+ q:'Ton four à pain haricots est fait sur mesure : un actif très spécifique. Tu as intérêt à…',o:['le faire ou l’intégrer toi-même','l’acheter au cas par cas au marché'],a:0,
+ w:'Un actif spécifique fait monter les coûts de transaction : la hiérarchie l’emporte.'},
+{s:'S11',t:'Les 5 degrés d’intégration',
+ svg:()=>{const n=['Zone de libre-échange','Union douanière','Marché commun','Union économique et monétaire','Union politique'],a=['sans droits de douane entre membres','+ tarif extérieur commun','+ facteurs qui circulent','+ monnaie et politiques communes','+ institutions communes'];
+  let s='';n.forEach((t,k)=>{const y=290-k*54,x=30+k*18;s+=`<g class="fl-pop" ${d(.4+k*.9)}><rect x="${x}" y="${y-40}" width="290" height="44" rx="6" class="${k==1?'fl-boxh':'fl-boxd'}"/><text x="${x+10}" y="${y-13}" class="fl-t">${k+1}. ${t}</text></g>`+T(x+300,y-13,a[k],'fl-s','start',.7+k*.9);});
+  return s+`<g class="fl-hop">${stand(70,40,.6)}</g>`;},
+ lines:['Chaque marche ajoute un niveau d’intégration.','ACEUM et AECG sont des accords de libre-échange : la première marche.','Règles d’origine : elles disent quand un produit vient de la zone et profite des droits réduits.'],
+ q:'Quelle marche ajoute un tarif extérieur commun ?',o:['L’union douanière','La zone de libre-échange'],a:0,
+ w:'Zone de libre-échange : chacun garde ses tarifs. Union douanière : un tarif extérieur commun.'}
+];
+const N=EP.length;
+let timers=[];
+const clear=()=>{timers.forEach(clearTimeout);timers=[];if('speechSynthesis' in window)speechSynthesis.cancel();};
+function narrate(txt){if(!st.voice||!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,'').replace(/\|ε\|/g,'valeur absolue de epsilon').replace(/\bRm\b/g,'recette marginale').replace(/\bRM\b/g,'recette moyenne').replace(/\bCVM\b/g,'coût variable moyen').replace(/\bCM\b/g,'coût moyen').replace(/\bCm\b/g,'coût marginal'));u.lang='fr-FR';const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.rate=1.02;speechSynthesis.speak(u);}
+function score(){const n=Object.keys(st.stars).length;$('fl-score').textContent='⭐ '+n+' sur '+N;return n;}
+function dots(){$('fl-dots').innerHTML=EP.map((e,k)=>`<button class="${k===st.i?'on':''} ${st.stars[k]?'star':''}" title="${e.s} · ${e.t}" data-k="${k}">${k+1}</button>`).join('');
+ $('fl-dots').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.k));}
+function confetti(){const cols=['var(--demand)','var(--supply)','var(--ok)','var(--hl)','var(--bad)'];for(let k=0;k<26;k++){const c=document.createElement('i');c.className='fl-confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[k%5];c.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2400);}}
+function quiz(e){const q=$('fl-quiz');q.innerHTML=`<div class="fl-quiz"><strong>Défi éclair :</strong> ${e.q}<div class="opts">${e.o.map((o,k)=>`<button data-k="${k}">${o}</button>`).join('')}</div><p id="fl-why" style="margin:8px 0 0"></p></div>`;
+ q.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===e.a){b.classList.add('ok');$('fl-why').textContent='Bravo ! '+e.w;if(!st.stars[st.i]){st.stars[st.i]=1;save();confetti();}score();dots();narrate('Bravo ! '+e.w);}else{b.classList.remove('ko');void b.offsetWidth;b.classList.add('ko');$('fl-why').textContent='Pas tout à fait. '+e.w;narrate('Pas tout à fait. '+e.w);}});}
+function end(){clear();const n=score();$('fl-title').textContent='Film terminé';$('fl-step').textContent='Fin · '+n+' étoiles sur '+N;
+ $('fl-stage').innerHTML=`<svg viewBox="0 0 640 360" role="img" aria-label="Fin du film">${stand(320,120,1.6)}<text x="320" y="250" class="fl-big fl-pop" text-anchor="middle" style="animation-delay:.3s">${n} ⭐ sur ${N}</text><text x="320" y="290" class="fl-t fl-fade" text-anchor="middle" style="animation-delay:.8s">Tu as fait le tour de l’examen. Va te tester au Quiz.</text></svg>`;
+ $('fl-lines').innerHTML='<p>Tu peux rejouer n’importe quel épisode avec les ronds en haut.</p>';
+ $('fl-quiz').innerHTML='<div class="fl-quiz"><button id="fl-toquiz">Aller au Quiz</button></div>';$('fl-toquiz').onclick=()=>{const b=document.querySelector('[data-tab="quiz"]');if(b)b.click();};
+ if(n===N)confetti();narrate('Film terminé. '+n+' étoiles sur '+N+'.');}
+function go(k){clear();st.i=Math.max(0,Math.min(N-1,k));save();const e=EP[st.i];
+ $('fl-title').textContent=e.s+' · '+e.t;$('fl-step').textContent='Épisode '+(st.i+1)+' sur '+N;
+ $('fl-stage').innerHTML=`<svg viewBox="0 0 640 360" role="img" aria-label="${e.t}">${e.svg()}</svg>`;
+ $('fl-lines').innerHTML=e.lines.map((l,j)=>`<p style="animation-delay:${.4+j*2}s">${l}</p>`).join('');
+ $('fl-quiz').innerHTML='';timers.push(setTimeout(()=>quiz(e),6400));
+ narrate(e.t+'. '+e.lines.join(' '));dots();score();}
+$('fl-prev').onclick=()=>go(st.i-1);
+$('fl-next').onclick=()=>st.i>=N-1?end():go(st.i+1);
+$('fl-replay').onclick=()=>go(st.i);
+const vb=()=>$('fl-voice').textContent=(st.voice?'🔊':'🔇')+' Narration';
+$('fl-voice').onclick=()=>{st.voice=!st.voice;save();vb();if(st.voice)narrate(EP[st.i].t);else if('speechSynthesis' in window)speechSynthesis.cancel();};
+vb();
+document.addEventListener('keydown',ev=>{if(!$('tab-film').classList.contains('on'))return;if(ev.target.closest&&ev.target.closest('input,textarea'))return;if(ev.key==='ArrowRight')$('fl-next').click();if(ev.key==='ArrowLeft')$('fl-prev').click();});
+const btn=document.querySelector('[data-tab="film"]');let started=false;
+const start=()=>{if(!started){started=true;go(st.i);}else go(st.i);};
+if(btn)btn.addEventListener('click',start);
+if($('tab-film').classList.contains('on'))start();
+window.addEventListener('beforeunload',clear);
+})();
+</script>
+<!-- ===== fin du film ===== -->
 </body>
 </html>
