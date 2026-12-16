@@ -60,9 +60,9 @@ Révision express avec exemples fast-food camerounais (pain haricots, DALOVAAS, 
 ## Séance 07 — Structures non concurrentielles
 
 ### Monopole
-- **Définition** : Une seule entreprise face à toute la demande ; elle fixe le prix au-dessus de Cm (RM < P).
+- **Définition** : Une seule entreprise face à toute la demande ; elle fixe le prix au-dessus de Cm (Rm < P, et RM = P).
 - **Exemple** : Si Groupe Dynamite était le seul fournisseur de frites dans une ville, il pourrait pratiquer un prix élevé.
-- **Piège d’examen** : En monopole RM < P ; ne pas appliquer directement P = Cm.
+- **Piège d’examen** : En monopole Rm < P mais RM = P ; ne pas appliquer directement P = Cm.
 
 ### Oligopole, dilemme du prisonnier et équilibre de Nash
 - **Définition** : Peu d’entreprises interdépendantes ; équilibre de Nash = aucune n’a intérêt à changer seule de stratégie (souvent non coopératif).
