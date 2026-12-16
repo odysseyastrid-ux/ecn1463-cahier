@@ -1337,6 +1337,49 @@ document.addEventListener('keydown',ev=>{if(!$('tab-eclair').classList.contains(
 })();
 </script>
 <!-- ===== fin examen éclair ===== -->
+<!-- ACC: sections d'Examen repliées derrière des titres (ajout seulement) -->
+<style>
+#tab-exam details>summary{cursor:pointer}
+details.acc-sub{margin:8px 0;border:2px solid var(--ink);border-radius:10px;padding:0 10px;background:var(--sheet)}
+details.acc-sub>summary{padding:10px 0;font-weight:800;list-style:none}
+details.acc-sub>summary::-webkit-details-marker{display:none}
+details.acc-sub>summary::after{content:' ▾';float:right}
+details.acc-sub[open]>summary::after{content:' ▴'}
+details.acc-wrap{margin:8px 0}
+details.acc-wrap>summary{padding:10px 12px;border:2px solid var(--ink);border-radius:10px;font-weight:800;background:var(--sheet)}
+details.acc-wrap>.sheet{margin-top:6px}
+.acc-seen{margin-left:6px;color:var(--demand);font-weight:800}
+</style>
+<script>
+(function(){
+const ex=document.getElementById('tab-exam');if(!ex)return;
+const K='ecn-acc-seen';let seen;try{seen=JSON.parse(localStorage.getItem(K))||{};}catch(e){seen={};}
+const key=d=>{const s=d.querySelector(':scope>summary');return (s?s.textContent:'').replace(/\s+|✓/g,' ').trim().slice(0,70);};
+function wrapSheet(sel,title){const el=ex.querySelector(':scope>'+sel);if(!el)return;const d=document.createElement('details');d.className='acc-wrap';d.innerHTML='<summary>'+title+'</summary>';el.replaceWith(d);d.appendChild(el);}
+wrapSheet('.sheet.warn','📌 La consigne du prof');
+wrapSheet('.sheet.key','🎯 Tes 2 offres : Rona et Sollio');
+document.querySelectorAll('#offres > details > .body').forEach(body=>{
+ const kids=[...body.children];let cur=null;
+ kids.forEach(k=>{
+  if(k.matches('p.eyebrow')){cur=document.createElement('details');cur.className='acc-sub';cur.innerHTML='<summary></summary>';cur.firstChild.textContent=k.textContent;k.replaceWith(cur);return;}
+  if(cur)cur.appendChild(k);
+ });
+});
+const top=()=>[...ex.querySelectorAll(':scope>details'),...document.querySelectorAll('#offres > details')];
+const all=()=>[...ex.querySelectorAll('details')];
+function mark(d){const s=d.querySelector(':scope>summary');if(!s||!seen[key(d)]||s.querySelector('.acc-seen'))return;const t=document.createElement('span');t.className='acc-seen';t.textContent='✓';s.appendChild(t);}
+all().forEach(d=>{d.open=false;mark(d);});
+ex.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement))return;
+ if(d.open){
+  const grp=top().includes(d)?top():[...d.parentElement.children].filter(x=>x.tagName==='DETAILS');
+  grp.forEach(x=>{if(x!==d&&x.open)x.open=false;});
+  if(top().includes(d))setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),30);
+ }else{const k=key(d);if(k&&!seen[k]){seen[k]=1;localStorage.setItem(K,JSON.stringify(seen));mark(d);}}
+},true);
+window.ecnAccOpen=function(i,sub){const d=document.querySelectorAll('#offres > details')[i];if(!d)return;d.open=true;if(sub!=null){const s=d.querySelectorAll('.acc-sub')[sub];if(s)s.open=true;}};
+})();
+</script>
+<!-- /ACC -->
 <!-- PLAN3H: plan guidé de 3 h avant l'examen (ajout seulement) -->
 <style>
 #p3{margin:10px 0 14px;padding:14px;border:3px solid var(--ink);border-radius:14px;background:var(--sheet);box-shadow:4px 4px 0 var(--shadow)}
@@ -1381,7 +1424,7 @@ const total=B.reduce((a,b)=>a+b.m,0);
 const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 function goTo(m){
  if(hasPC){const t=document.querySelector('[data-tab="profc"]');if(t)t.click();const b=document.querySelector('#tab-profc .pc-modes [data-m="'+m+'"]');if(b)b.click();}
- else{const ds=[...document.querySelectorAll('#offres > details')];const d=m==='sol'?ds[1]:ds[0];if(d){d.open=true;d.scrollIntoView({behavior:'smooth'});}}
+ else{const i=m==='sol'?1:0;if(window.ecnAccOpen){window.ecnAccOpen(i,m==='gap'?3:2);}else{const d=document.querySelectorAll('#offres > details')[i];if(d){d.open=true;d.scrollIntoView({behavior:'smooth'});}}}
 }
 function remain(){return S.end?(S.end-Date.now())/1000:(S.left||B[S.i].m*60);}
 function draw(){
