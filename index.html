@@ -18,22 +18,23 @@
   --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --paper:#0d1424; --grid:#1a2338; --sheet:#151e33; --ink:#eaf0ff; --muted:#9aa7c4;
-    --demand:#7d95ff; --demand-soft:#1d2a66; --supply:#ff9a4d; --supply-soft:#43290f;
-    --ok:#3fd6a3; --ok-soft:#10392c; --bad:#ff6b85; --bad-soft:#431a25; --hl:#4a4217; --shadow:#000; }
+[data-theme="dark"]{
+  --paper:#0d1424; --grid:#1a2338; --sheet:#151e33; --ink:#eaf0ff; --muted:#9aa7c4;
+  --demand:#7d95ff; --demand-soft:#1d2a66; --supply:#ff9a4d; --supply-soft:#43290f;
+  --ok:#3fd6a3; --ok-soft:#10392c; --bad:#ff6b85; --bad-soft:#431a25; --hl:#4a4217; --shadow:#000;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);font:18px/1.65 var(--body);background-color:var(--paper);
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:28px 28px}
+  background-size:28px 28px;transition:background .2s}
 h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0}
 h1{font-size:clamp(2rem,5.5vw,3.2rem);font-weight:800}
 h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:800}
 .eyebrow{font:600 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .wrap{max-width:920px;margin:0 auto;padding:0 18px}
-header.hero{padding:36px 0 12px}
+header.hero{padding:36px 0 12px;position:relative}
+.theme-btn{position:absolute;top:20px;right:18px;background:var(--sheet);border:2px solid var(--ink);border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:.9rem}
 .sheet{background:var(--sheet);border:2px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--shadow);padding:16px 18px;margin:12px 0}
 .key{background:var(--demand-soft);border-color:var(--demand);box-shadow:5px 5px 0 var(--demand)}
 .warn{background:var(--supply-soft);border-color:var(--supply);box-shadow:5px 5px 0 var(--supply)}
@@ -60,13 +61,13 @@ button.opt.right{background:var(--ok-soft);border-color:var(--ok)}
 button.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
 .why{margin-top:8px;padding:10px 14px;border-radius:10px;background:var(--hl);display:none}
 svg.fig{width:100%;height:auto;display:block;background:var(--sheet);border:2px solid var(--ink);border-radius:12px}
-.range{width:100%;accent-color:var(--demand)}
 footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--mono)}
 </style>
 </head>
 <body>
 
 <header class="hero wrap">
+  <button class="theme-btn" id="theme-toggle">Clair</button>
   <span class="eyebrow">ECN1463 · Pour Astrid · Examen 19h</span>
   <h1 style="margin-top:8px">Cahier de révision interactif</h1>
   <p style="color:var(--muted);max-width:42ch">Adapté à ta façon d’apprendre. Exemples DALOVAAS et pain haricots. Exercice des offres d’emploi inclus.</p>
@@ -218,6 +219,24 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 <footer>Cahier pour Astrid · Examen microéconomie 16 décembre 2026 à 19h</footer>
 
 <script>
+const themeBtn = document.getElementById('theme-toggle');
+const savedTheme = localStorage.getItem('ecn-theme') || 'light';
+function applyTheme(theme) {
+  if (theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    themeBtn.textContent = 'Sombre';
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    themeBtn.textContent = 'Clair';
+  }
+  localStorage.setItem('ecn-theme', theme);
+}
+applyTheme(savedTheme);
+themeBtn.onclick = () => {
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+};
+
 const tabs = document.querySelectorAll('[data-tab]');
 function show(t) {
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
