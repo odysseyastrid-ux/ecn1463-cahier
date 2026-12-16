@@ -1337,5 +1337,81 @@ document.addEventListener('keydown',ev=>{if(!$('tab-eclair').classList.contains(
 })();
 </script>
 <!-- ===== fin examen éclair ===== -->
+<!-- PLAN3H: plan guidé de 3 h avant l'examen (ajout seulement) -->
+<style>
+#p3{margin:10px 0 14px;padding:14px;border:3px solid var(--ink);border-radius:14px;background:var(--sheet);box-shadow:4px 4px 0 var(--shadow)}
+#p3 .p3-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+#p3 .p3-bar{height:10px;border:2px solid var(--ink);border-radius:999px;margin:8px 0 12px;overflow:hidden}
+#p3 .p3-bar i{display:block;height:100%;background:var(--hl);width:0}
+#p3 h3{margin:4px 0 6px;font-size:1.25rem}
+#p3 .p3-do{margin:0 0 10px;font-size:1.05rem;line-height:1.4}
+#p3 .p3-clock{font:800 2.2rem var(--mono,monospace);text-align:center;margin:6px 0}
+#p3 .p3-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#p3 button{padding:12px 8px;border:2px solid var(--ink);border-radius:10px;font:800 1rem var(--body);background:var(--sheet);color:var(--ink);cursor:pointer}
+#p3 button.p3-main{background:var(--ink);color:var(--paper)}
+#p3 .p3-go{grid-column:1/-1;background:var(--hl)}
+#p3 details{margin:8px 0;padding:8px 10px;border:2px dashed var(--ink);border-radius:10px}
+#p3 summary{cursor:pointer;font-weight:800}
+#p3 .p3-small{margin-top:10px;font-size:.85rem;text-align:right}
+#p3 .p3-small a{color:inherit;cursor:pointer;text-decoration:underline}
+</style>
+<script>
+(function(){
+const ex=document.getElementById('tab-exam');if(!ex)return;
+const hasPC=!!document.getElementById('tab-profc');
+const B=[
+ {t:'Rona : les tâches',m:25,go:'rona',d:'Pour chaque tâche de Rona : dis à voix haute « tâche → séance → concept → parce que ». Touche « Parce que… » seulement pour vérifier.'},
+ {t:'Pause',m:5,d:'Lève-toi, bois de l’eau. Loin de l’écran.'},
+ {t:'Sollio : les tâches',m:25,go:'sol',d:'Même méthode pour les 6 tâches de Sollio. Une tâche à la fois.'},
+ {t:'Pause',m:5,d:'Respire. Tu as fait les deux offres.'},
+ {t:'Question 2 : ce que le cours ne couvre pas',m:25,go:'gap',d:'Pour chaque offre, trouve 2 tâches que le cours ne couvre pas assez, et dis pourquoi (outil, méthode ou métier hors cours).'},
+ {t:'Pause',m:5,d:'Petite collation. Pas de téléphone.'},
+ {t:'Test à blanc chronométré',m:40,go:'test',d:'Écris ta réponse complète, comme ce soir : Rona puis Sollio, question 1 et question 2. Sans regarder les cartes.'},
+ {t:'Pause',m:10,d:'Repos. Tu as fait le plus dur.'},
+ {t:'Corriger le test',m:20,go:'test',d:'Compare ta réponse aux cartes. Note les 2 ou 3 tâches où tu as bloqué et refais-les à voix haute.'},
+ {t:'Révision légère',m:20,check:true,d:'Relis seulement tes points faibles. Puis repos jusqu’à l’examen.'}
+];
+const K='ecn-plan3';let S;try{S=JSON.parse(localStorage.getItem(K))||{};}catch(e){S={};}
+S.i=S.i||0;S.end=S.end||0;S.left=S.left||0;
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const box=document.createElement('div');box.id='p3';
+const anchor=document.getElementById('pc-open');
+ex.insertBefore(box,anchor||ex.firstChild);
+const total=B.reduce((a,b)=>a+b.m,0);
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function goTo(m){
+ if(hasPC){const t=document.querySelector('[data-tab="profc"]');if(t)t.click();const b=document.querySelector('#tab-profc .pc-modes [data-m="'+m+'"]');if(b)b.click();}
+ else{const ds=[...document.querySelectorAll('#offres > details')];const d=m==='sol'?ds[1]:ds[0];if(d){d.open=true;d.scrollIntoView({behavior:'smooth'});}}
+}
+function remain(){return S.end?(S.end-Date.now())/1000:(S.left||B[S.i].m*60);}
+function draw(){
+ if(S.i>=B.length){box.innerHTML='<div class="p3-top"><span>Plan de 3 h</span><span>Terminé ✓</span></div><div class="p3-bar"><i style="width:100%"></i></div><h3>Tu es prête.</h3><p class="p3-do">Repos jusqu’à 19 h. Ta méthode : tâche → séance → concept → parce que.</p><div class="p3-small"><a id="p3-reset">Recommencer le plan</a></div>';
+  document.getElementById('p3-reset').onclick=reset;return;}
+ const b=B[S.i],done=B.slice(0,S.i).reduce((a,x)=>a+x.m,0);
+ box.innerHTML=`<div class="p3-top"><span>Plan de 3 h · bloc ${S.i+1} sur ${B.length}</span><span>${b.m} min</span></div>
+ <div class="p3-bar"><i style="width:${Math.round(done/total*100)}%"></i></div>
+ <h3>${b.t}</h3><p class="p3-do">${b.d}</p>
+ ${b.check?'<details><summary>Vérifie : l’inflation baisse quoi ?</summary><p>Le <b>pouvoir d’achat</b> (le revenu réel), pas le revenu en dollars. Avec le même salaire, on achète moins : la droite de budget recule (S03).</p></details>':''}
+ <div class="p3-clock" id="p3-clock">${fmt(remain())}</div>
+ <div class="p3-btns">
+  <button id="p3-run" class="p3-main">${S.end?'Pause':'Démarrer'}</button>
+  <button id="p3-next">Fait ✓ · bloc suivant</button>
+  ${b.go?`<button id="p3-go" class="p3-go">${hasPC?'Ouvrir Prof Claude pour ce bloc':'Voir les cartes plus bas'}</button>`:''}
+ </div>
+ <div class="p3-small">${S.i>0?'<a id="p3-back">◀ Bloc précédent</a> · ':''}<a id="p3-reset">Recommencer</a></div>`;
+ document.getElementById('p3-run').onclick=()=>{if(S.end){S.left=remain();S.end=0;}else{S.end=Date.now()+remain()*1000;}save();draw();};
+ document.getElementById('p3-next').onclick=()=>{S.i++;S.end=0;S.left=0;save();draw();box.scrollIntoView({behavior:'smooth'});};
+ const g=document.getElementById('p3-go');if(g)g.onclick=()=>goTo(b.go);
+ const bk=document.getElementById('p3-back');if(bk)bk.onclick=()=>{S.i--;S.end=0;S.left=0;save();draw();};
+ document.getElementById('p3-reset').onclick=reset;
+}
+function reset(){S={i:0,end:0,left:0};save();draw();}
+setInterval(()=>{if(!S.end||S.i>=B.length)return;const r=remain(),c=document.getElementById('p3-clock');
+ if(r<=0){S.end=0;S.left=0;save();if(c)c.textContent='Temps fini ✓';try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}const rb=document.getElementById('p3-run');if(rb)rb.textContent='Démarrer';return;}
+ if(c)c.textContent=fmt(r);},500);
+draw();
+})();
+</script>
+<!-- /PLAN3H -->
 </body>
 </html>
