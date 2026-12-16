@@ -158,8 +158,8 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
     <strong>2.</strong> Quelles tâches le cours aurait pu aider, mais où tes connaissances semblent insuffisantes ou peu maîtrisées ?</p>
   </div>
   <div class="sheet key">
-    <span class="eyebrow">Mon conseil</span>
-    <p style="margin:.3em 0 0"><strong>Rona + Sollio</strong> : à elles deux, elles touchent S02, S03, S04, S05, S07, S09, S10 et S11, dont tes 3 séances clés. <strong>Grandio</strong> est l’alternative la plus proche de ton pain haricots (alimentation, promotions).</p>
+    <span class="eyebrow">Tes 2 offres</span>
+    <p style="margin:.3em 0 0"><strong>Rona + Sollio</strong> : à elles deux, elles touchent S02, S03, S04, S05, S07, S09, S10 et S11, dont tes 3 séances clés. Les 4 autres offres sont plus bas, pour comparer.</p>
   </div>
   <details open>
     <summary>Comment écrire ta réponse (3 min par offre)</summary>
@@ -177,7 +177,7 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 /* Les 6 offres : tâches → séances, et tâches où le cours ne suffit pas */
 {
 const OFFRES=[
- {k:'exam2',n:'Rona – Analyste principal·e, prix de détail',tag:'Conseillée',
+ {k:'exam2',n:'Rona – Analyste principal·e, prix de détail',tag:'Ton offre 1',
   map:[
    ['Concevoir des systèmes et modèles de prix pour optimiser les revenus','S03 élasticité-prix et recette totale ; S07 discrimination par les prix, Rm = Cm'],
    ['Suivre les tendances consommateurs, l’inflation et les prix de la concurrence','S03 contrainte budgétaire (l’inflation réduit le pouvoir d’achat) ; S02 et S07 structure du marché, oligopole'],
@@ -186,7 +186,7 @@ const OFFRES=[
    ['Position concurrentielle, rentabilité de la stratégie de prix','S09 5 forces de Porter ; S07 équilibre de Nash (guerre de prix)']],
   manque:['SQL, Excel avancé et Power BI ou Tableau : outils, pas vus en cours','Tests A/B pour ajuster les prix : méthode statistique d’expérimentation','Modèles de prix sur de gros ensembles de données','Mentorat d’analystes : leadership, hors cours'],
   lien:'Pour toi : avec un pouvoir d’achat bas, la demande de pain haricots est élastique. Un prix trop haut fait fuir les clients.'},
- {k:'exam1',n:'Sollio Agriculture – Analyste de marché, chaîne d’approvisionnement',tag:'Conseillée',
+ {k:'exam1',n:'Sollio Agriculture – Analyste de marché, chaîne d’approvisionnement',tag:'Ton offre 2',
   map:[
    ['Suivre les tendances du marché mondial et régional : demande, capacité des fournisseurs','S02 offre et demande ; S03 demande ; S11 mondialisation'],
    ['Facteurs géopolitiques','S11 libre-échange, barrières tarifaires, avantages comparatifs'],
@@ -230,8 +230,9 @@ const OFFRES=[
   manque:['Modèles prévisionnels','Démarches réglementaires et demandes de permis','Gestion de projets transversaux, PowerPoint']}
 ];
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-document.getElementById('offres').innerHTML=OFFRES.map(o=>`
- <details${o.tag==='Conseillée'?' open':''}>
+const top=OFFRES.filter(o=>o.tag.startsWith('Ton offre')), rest=OFFRES.filter(o=>!o.tag.startsWith('Ton offre'));
+const card=o=>`
+ <details${o.tag.startsWith('Ton offre')?' open':''}>
   <summary>${esc(o.n)}${o.tag?` · <span style="color:var(--demand)">${o.tag}</span>`:''}</summary>
   <div class="body">
    <p class="eyebrow" style="margin:10px 0 4px">Question 1 : tâche → séance</p>
@@ -241,7 +242,8 @@ document.getElementById('offres').innerHTML=OFFRES.map(o=>`
    ${o.lien?`<p style="margin:8px 0 0"><em>${esc(o.lien)}</em></p>`:''}
    <div class="check"><input type="checkbox" data-k="${o.k}"><span>Je peux expliquer cette offre sans regarder</span></div>
   </div>
- </details>`).join('');
+ </details>`;
+document.getElementById('offres').innerHTML=top.map(card).join('')+`<details><summary>Les 4 autres offres (pour comparer)</summary><div class="body">${rest.map(card).join('')}</div></details>`;
 }
 </script>
 
@@ -525,10 +527,10 @@ const Q = [
  {id:'x3',s:'Offres',q:"Sollio : « soutenir les négociations avec les fournisseurs ». Quelles séances ?",o:["S09 (pouvoir des fournisseurs) + S10 (coûts de transaction, contrats)","S03 + S05","S04 seulement"],a:0,w:"Négocier = rapport de force (Porter, S09) et coûts de recherche, négociation, contrôle (S10)."},
  {id:'x4',s:'Offres',q:"Sollio : « analyser les facteurs géopolitiques de la chaîne d’approvisionnement ». Quelle séance ?",o:["S11 mondialisation et libre-échange","S03 consommation","S08 salaire minimum"],a:0,w:"Tarifs, barrières, avantages comparatifs : c’est S11."},
  {id:'x5',s:'Offres',q:"Sollio : « évaluer le paysage concurrentiel ». Quels outils du cours ?",o:["S09 Porter + S02 IHH","S04 coût moyen","S10 mandat"],a:0,w:"Porter pour les forces en jeu, IHH pour mesurer la concentration du marché."},
- {id:'x6',s:'Offres',q:"Molson Coors : « tarification des clients et rabais ». Quel concept ?",o:["Discrimination de 2e degré (rabais selon la quantité)","Concurrence parfaite","Salaire minimum"],a:0,w:"Un rabais qui dépend du volume acheté = 2e degré (S07)."},
- {id:'x7',s:'Offres',q:"Grandio : « analyser les résultats des promotions ». Quelles séances ?",o:["S03 (élasticité) + S04 (profit)","S10 + S11","S08 seulement"],a:0,w:"Une promo marche si la hausse des quantités (ε) compense la baisse de prix, et si le profit monte (S04)."},
+ {id:'x6',s:'Offres',q:"Rona : « suivre les prix de la concurrence et la position concurrentielle ». Quelles séances ?",o:["S07 (oligopole, Nash) + S09 (Porter, rivalité)","S08 + S11","S05 seulement"],a:0,w:"Quelques grands détaillants qui se surveillent = oligopole (S07). La rivalité entre concurrents est une des 5 forces (S09)."},
+ {id:'x7',s:'Offres',q:"Rona : « suivre l’inflation et les tendances des consommateurs ». Quelle séance ?",o:["S03 contrainte budgétaire (pouvoir d’achat)","S10 coûts de transaction","S02 IHH"],a:0,w:"L’inflation fait reculer la droite de budget réelle : les clients achètent moins ou cherchent des substituts (S03)."},
  {id:'x8',s:'Offres',q:"Sollio : quelle tâche est une connaissance insuffisante ?",o:["Développer des tableaux de bord Power BI","Évaluer la concurrence","Suivre la demande"],a:0,w:"Un outil logiciel n’est pas enseigné. Dis ce qui manque et comment le combler (formation Power BI)."},
- {id:'x9',s:'Offres',q:"Randstad : « aligner les effectifs avec les besoins de l’organisation ». Quelle séance ?",o:["S08 marché du travail, facteurs de production","S03 consommation","S11 libre-échange"],a:0,w:"Le travail est un facteur de production : demande de travail, salaire, productivité (S08)."},
+ {id:'x9',s:'Offres',q:"Sollio : « élaborer des prévisions de marché à court et long terme ». Pour la question 2 de l’examen, c’est…",o:["en partie insuffisant : le cours donne la demande, pas les méthodes de prévision","entièrement couvert par S05","hors sujet"],a:0,w:"Le cours explique ce qui fait bouger la demande (S03, S11). Les modèles statistiques de prévision ne sont pas vus : dis-le."},
  {id:'x10',s:'Offres',q:"Sollio : « suivre les économies de coûts ». Quelle séance ?",o:["S04 coûts (moyen, marginal) et profit","S07 Nash","S02 IHH"],a:0,w:"Économies de coûts = baisse du CT ou du coût moyen (S04)."}
 ];
 
@@ -678,7 +680,7 @@ function faibles(){
 }
 function plan(){
   show('exam');
-  say("Plan simple, "+NOM+" : 1) onglet Examen, ouvre Rona et Sollio. 2) Lis chaque tâche et sa séance. 3) Révise S03, S07 et S09. 4) Je te teste sur les vraies tâches des offres.",{point:true});
+  say("Plan simple, "+NOM+" : 1) onglet Examen, tes 2 offres sont Rona et Sollio. 2) Lis chaque tâche et sa séance. 3) Révise S03, S07 et S09. 4) Je te teste sur les vraies tâches des offres.",{point:true});
 }
 function handle(text){
   const t=text.toLowerCase();
@@ -783,7 +785,7 @@ setInterval(()=>{
 
 /* Le prof commente quand tu changes d'onglet */
 const TIP={
-  exam:"Onglet Examen. Mon conseil : Rona et Sollio. Pour chaque tâche : séance, concept, pourquoi. Puis 2 ou 3 tâches où le cours ne suffit pas.",
+  exam:"Onglet Examen. Tes 2 offres : Rona et Sollio. Pour chaque tâche : séance, concept, pourquoi. Puis 2 ou 3 tâches où le cours ne suffit pas.",
   s03:"S03 : regarde la droite de budget. Prix qui change = pivot. Revenu qui change = déplacement parallèle.",
   s07:"S07 : attention au piège. RM = P, mais Rm < P. Et le monopole choisit Rm = Cm.",
   s09:"S09 : 5 forces de Porter. Fais-les avec ton pain haricots, tu les retiendras.",
