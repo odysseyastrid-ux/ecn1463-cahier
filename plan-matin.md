@@ -1,6 +1,6 @@
 # Plan de révision — 16 décembre 2026
 
-**Pour Astrid**  
+**Pour Astrid (Louis Vanell Astrid DAMA)**  
 Réveil tôt • Examen ECN 1463 à 19h  
 Structure : blocs de **45 minutes** de travail + **10 minutes** de pause.
 
