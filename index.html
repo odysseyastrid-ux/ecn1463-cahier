@@ -1,316 +1,309 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ECN 1463 — Révision Express</title>
-  <style>
-    :root {
-      --papier: #f9f9f7;
-      --encre: #1a1c1b;
-      --pinede: #0d3b2e;
-      --argile: #c4784a;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--papier);
-      color: var(--encre);
-      font-family: 'Georgia', serif;
-      line-height: 1.6;
-      cursor: none;
-    }
-    .cursor {
-      position: fixed;
-      width: 22px;
-      height: 22px;
-      border: 2px solid var(--pinede);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 9999;
-      transition: transform 0.08s ease, background 0.2s;
-      mix-blend-mode: difference;
-      background: rgba(196, 120, 74, 0.2);
-    }
-    .loader {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: var(--papier);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
-      animation: fadeOut 0.6s ease 1.8s forwards;
-    }
-    .loader::after {
-      content: '';
-      width: 70px; height: 70px;
-      border: 5px solid var(--argile);
-      border-top: 5px solid var(--pinede);
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
-    header {
-      background: var(--pinede);
-      color: var(--papier);
-      padding: 2.5rem 1rem;
-      text-align: center;
-    }
-    header h1 { font-size: 2.6rem; margin-bottom: 0.5rem; }
-    nav { display: flex; justify-content: center; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap; }
-    nav button, .btn {
-      background: var(--argile);
-      color: white;
-      border: none;
-      padding: 0.8rem 1.6rem;
-      border-radius: 999px;
-      cursor: none;
-      font-size: 1rem;
-      transition: background 0.2s;
-    }
-    nav button:hover, .btn:hover { background: var(--pinede); }
-    main { max-width: 920px; margin: 2rem auto; padding: 0 1.2rem; }
-    .section {
-      margin-bottom: 1rem;
-      border: 1px solid #e0e0e0;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .section summary {
-      background: var(--pinede);
-      color: white;
-      padding: 1.1rem;
-      cursor: none;
-      font-weight: bold;
-      font-size: 1.05rem;
-    }
-    .section .content { padding: 1.2rem; background: white; }
-    .quiz-container {
-      background: white;
-      padding: 2rem;
-      border-radius: 14px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
-      min-height: 420px;
-    }
-    .question { font-size: 1.3rem; margin-bottom: 1.5rem; font-weight: 500; }
-    .options label {
-      display: block;
-      padding: 0.85rem;
-      margin: 0.6rem 0;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      cursor: none;
-      transition: background 0.15s;
-    }
-    .options label:hover { background: #f8f8f8; }
-    .timer {
-      font-size: 1.6rem;
-      color: var(--argile);
-      text-align: center;
-      margin-bottom: 1rem;
-      font-weight: bold;
-    }
-    .progress { height: 10px; background: #eee; border-radius: 5px; margin-bottom: 1.5rem; overflow: hidden; }
-    .progress-bar { height: 100%; background: var(--pinede); width: 0%; transition: width 0.35s ease; }
-    footer { text-align: center; padding: 2.5rem; color: #666; }
-    @media (max-width: 600px) {
-      header h1 { font-size: 1.9rem; }
-      main { padding: 0 0.8rem; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECN1463 – Cahier de révision complet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef2f8; --grid:#d6deea; --sheet:#ffffff; --ink:#101b34; --muted:#56627c;
+  --demand:#2447f5; --demand-soft:#dfe5ff;
+  --supply:#ff7a1a; --supply-soft:#ffe9d6;
+  --ok:#12936b; --ok-soft:#d9f4ea; --bad:#d93a56; --bad-soft:#fde0e5; --hl:#fff1a8;
+  --shadow:#101b34;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#0d1424; --grid:#1a2338; --sheet:#151e33; --ink:#eaf0ff; --muted:#9aa7c4;
+    --demand:#7d95ff; --demand-soft:#1d2a66; --supply:#ff9a4d; --supply-soft:#43290f;
+    --ok:#3fd6a3; --ok-soft:#10392c; --bad:#ff6b85; --bad-soft:#431a25; --hl:#4a4217; --shadow:#000; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:18px/1.65 var(--body);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,3vw,2rem);font-weight:800}
+h3{font-size:1.15rem;font-weight:800;margin-bottom:.25rem}
+.eyebrow{font:600 .74rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+mark{background:var(--hl);color:inherit;padding:0 .2em;border-radius:3px}
+p{margin:.6em 0}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px}
+header.hero{padding:40px 0 16px}
+.hero-grid{display:grid;gap:24px;grid-template-columns:1.1fr .9fr;align-items:center}
+@media(max-width:760px){.hero-grid{grid-template-columns:1fr}}
+.sheet{background:var(--sheet);border:2px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--shadow);padding:18px 20px;margin:14px 0}
+.key{background:var(--demand-soft);border-color:var(--demand);box-shadow:5px 5px 0 var(--demand)}
+.warn{background:var(--supply-soft);border-color:var(--supply);box-shadow:5px 5px 0 var(--supply)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tabs{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:2px solid var(--ink)}
+.tabs .in{display:flex;gap:6px;padding:10px 18px;max-width:920px;margin:0 auto;overflow-x:auto}
+.tabs button{flex:1;min-width:90px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-weight:700;font-size:.92rem}
+.tabs button.on{background:var(--ink);color:var(--paper)}
+.tab{display:none;padding-bottom:60px}
+.tab.on{display:block}
+details{background:var(--sheet);border:2px solid var(--ink);border-radius:12px;margin:12px 0}
+summary{cursor:pointer;padding:13px 18px;font-weight:700;list-style:none;font-family:var(--display);font-size:1.05rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;font:600 1.2rem var(--mono);color:var(--demand)}
+details[open]>summary::after{content:"−"}
+details[open]>summary{border-bottom:2px dashed var(--grid)}
+details .body{padding:6px 18px 16px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);padding:9px 15px;border-radius:10px;font-weight:700}
+button:hover{box-shadow:3px 3px 0 var(--shadow);transform:translate(-1px,-1px)}
+button.primary{background:var(--demand);color:#fff;border-color:var(--demand)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;font-weight:400}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.why{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--hl)}
+svg.fig{width:100%;height:auto;display:block;background:var(--sheet);border:2px solid var(--ink);border-radius:12px}
+svg.fig text{font:600 11px var(--mono);fill:var(--ink)}
+.range{width:100%;accent-color:var(--demand)}
+footer{padding:30px 18px;text-align:center;color:var(--muted);font:.8rem var(--mono)}
+</style>
 </head>
 <body>
-  <div class="loader"></div>
-  <div class="cursor" id="cursor"></div>
 
-  <header>
-    <h1>ECN 1463 — Révision Express</h1>
-    <p>Pour Astrid • Examen 16 décembre 2026 à 19h</p>
-    <nav>
-      <button onclick="showSection('resume')">Résumés</button>
-      <button onclick="showSection('quiz')">Quiz TDAH</button>
-      <button onclick="showSection('plan')">Plan du jour</button>
-    </nav>
-  </header>
-
-  <main>
-    <div id="resume" class="view">
-      <h2>Séances (clique pour déplier)</h2>
-      <details class="section">
-        <summary>Séance 02 — Marché et allocation</summary>
-        <div class="content">
-          <p><strong>IHH</strong> : Mesure de concentration (somme des carrés des parts de marché en %). Exemple : DALOVAAS 40% + Groupe Dynamite 30% → IHH élevé. Piège : échelle jusqu’à 10 000 et seuils de concentration.</p>
-          <p><strong>5 conditions concurrence parfaite</strong> : Atomicité, homogénéité, libre entrée/sortie, transparence, mobilité des facteurs. Exemple : Vendeurs de pain haricots à Douala. Piège : pure vs parfaite.</p>
-        </div>
-      </details>
-      <details class="section">
-        <summary>Séance 03 — Consommation</summary>
-        <div class="content">
-          <p><strong>Contrainte budgétaire</strong> : Paniers accessibles avec revenu et prix. Pente = –(Px/Py). Exemple : 5000 FCFA, pain 500, soda 300. Piège : signe négatif et déplacements.</p>
-        </div>
-      </details>
-      <details class="section">
-        <summary>Séance 04 — Production</summary>
-        <div class="content">
-          <p><strong>Profit = RT - CT</strong> : Profit économique (explicites + implicites). Exemple : DALOVAAS RT 100000 - CT 85000 = 15000. Piège : économique ≠ comptable.</p>
-          <p><strong>Coût moyen</strong> : CT / Q. Exemple : 80000 / 200 = 400 FCFA/burger. Piège : ne pas confondre avec coût marginal.</p>
-        </div>
-      </details>
-      <details class="section">
-        <summary>Séance 05 — Concurrence parfaite</summary>
-        <div class="content">
-          <p><strong>Rm = RM = Cm</strong> : En CP, P = RM = Cm pour maximiser le profit. Exemple : vendeur pain produit tant que P > Cm. Piège : Rm = RM = P.</p>
-          <p><strong>Seuils</strong> : Rentabilité = CM min ; Fermeture = CVM min. Exemple : prix sous CVM → fermeture temporaire. Piège : fermeture plus bas.</p>
-        </div>
-      </details>
-      <details class="section">
-        <summary>Séance 07 — Structures non concurrentielles</summary>
-        <div class="content">
-          <p><strong>Monopole</strong> : Un seul vendeur, RM < P. Exemple : Groupe Dynamite seul fournisseur de frites. Piège : RM < P.</p>
-          <p><strong>Oligopole / Nash</strong> : Interdépendance ; Nash = aucune déviation unilatérale profitable. Exemple : guerre des prix DALOVAAS vs Dynamite. Piège : Nash ≠ Pareto optimal.</p>
-          <p><strong>Discrimination prix</strong> : Prix différents selon segments. Exemple : réduction étudiants chez DALOVAAS. Piège : pouvoir de marché + séparation + élasticités.</p>
-        </div>
-      </details>
-      <details class="section">
-        <summary>Séance 08 — Facteurs de production</summary>
-        <div class="content">
-          <p><strong>Salaire minimum</strong> : Prix plancher, peut créer chômage si trop haut. Exemple : min élevé pour vendeurs pain → moins d’embauches. Piège : au-dessus équilibre = surplus offre de travail.</p>
-        </div>
-      </details>
-      <details class="section">
-        <summary>Séance 09 — Stratégie</summary>
-        <div class="content">
-          <p><strong>Porter + chaîne de valeur</strong> : 5 forces + activités créatrices de valeur. Exemple : Dynamite analyse entrants et optimise approvisionnement haricots. Piège : les 5 forces exactes.</p>
-        </div>
-      </details>
-      <details class="section">
-        <summary>Séance 10 — Gouvernance I</summary>
-        <div class="content">
-          <p><strong>Coûts de transaction / mandats</strong> : Recherche-négociation-contrôle ; principal-agent. Exemple : DALOVAAS surveille son manager. Piège : problème d’agence.</p>
-        </div>
-      </details>
-      <details class="section">
-        <summary>Séance 11 — Gouvernance II</summary>
-        <div class="content">
-          <p><strong>Mondialisation / libre-échange</strong> : Échanges intensifiés ; gains via avantages comparatifs. Exemple : farine importée moins chère pour pain haricots. Piège : gains long terme vs coûts court terme.</p>
-        </div>
-      </details>
+<header class="hero wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow">ECN1463 · Analyse microéconomique · Session A26</span>
+      <h1 style="margin-top:10px">Cahier de révision complet</h1>
+      <p style="color:var(--muted);max-width:36ch">Séances 02 à 11. Un onglet à la fois. Coche, teste, reviens.</p>
     </div>
-
-    <div id="quiz" class="view" style="display:none;">
-      <div class="quiz-container">
-        <div class="timer" id="timer">Temps : 00:00</div>
-        <div class="progress"><div class="progress-bar" id="progress"></div></div>
-        <div id="question-area"></div>
-        <button class="btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Question suivante</button>
-        <button class="btn" id="start-btn" onclick="startQuiz()">Commencer le quiz (15 questions)</button>
-      </div>
+    <div>
+      <svg class="fig" id="hero-fig" viewBox="0 0 380 240" role="img" aria-label="Offre et demande"></svg>
+      <label class="eyebrow" for="shift" style="display:block;margin-top:8px">Déplace la demande →</label>
+      <input class="range" id="shift" type="range" min="60" max="140" value="100">
+      <div id="readout" style="font:600 .85rem var(--mono);margin-top:4px"></div>
     </div>
+  </div>
+</header>
 
-    <div id="plan" class="view" style="display:none;">
-      <h2>Plan horaire du 16 décembre (7h-18h)</h2>
-      <p>Blocs de 45 min + pauses de 10 min. Réveille-toi tôt !</p>
-      <ul style="list-style:none; padding:1rem; line-height:1.8;">
-        <li>07:00-07:45 : Réveil + petit-déjeuner + relecture Séance 02</li>
-        <li>07:55-08:40 : Séance 03</li>
-        <li>08:50-09:35 : Séance 04</li>
-        <li>09:45-10:30 : Séance 05</li>
-        <li>10:40-11:25 : Séance 07</li>
-        <li>11:35-12:20 : Séance 08</li>
-        <li>12:30-13:15 : Pause déjeuner (pain haricots !)</li>
-        <li>13:25-14:10 : Séance 09</li>
-        <li>14:20-15:05 : Séance 10</li>
-        <li>15:15-16:00 : Séance 11</li>
-        <li>16:10-16:55 : Quiz complet</li>
-        <li>17:05-17:50 : Révision points faibles + repos</li>
-        <li>18:00 : Fin + préparation pour l’examen à 19h</li>
-      </ul>
+<div class="tabs"><div class="in">
+  <button data-tab="s02">S02</button>
+  <button data-tab="s03">S03</button>
+  <button data-tab="s04">S04</button>
+  <button data-tab="s05">S05</button>
+  <button data-tab="s07">S07</button>
+  <button data-tab="s08">S08</button>
+  <button data-tab="s09">S09</button>
+  <button data-tab="s10">S10</button>
+  <button data-tab="s11">S11</button>
+  <button data-tab="quiz">Quiz</button>
+</div></div>
+
+<main class="wrap">
+
+<div class="tab" id="tab-s02">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Le marché alloue les ressources. L’équilibre se trouve à l’intersection offre-demande. L’IHH mesure la concentration.</p></div>
+  <section>
+    <h2>Marché et allocation des ressources</h2>
+    <div class="sheet key">5 conditions de la concurrence parfaite : atomicité, homogénéité, libre entrée/sortie, transparence, mobilité des facteurs.</div>
+    <div class="grid">
+      <div class="sheet"><h3>IHH</h3>Somme des carrés des parts de marché. Ex. : 40² + 30² + 30² = 3400.</div>
+      <div class="sheet"><h3>Loi de l’offre</h3>Prix ↑ → quantité offerte ↑.</div>
+      <div class="sheet"><h3>Loi de la demande</h3>Prix ↑ → quantité demandée ↓.</div>
     </div>
-  </main>
+    <details><summary>Exercice : calculer un IHH</summary><div class="body">
+      <p>Trois firmes : 50 %, 30 %, 20 %. Quel est l’IHH ?</p>
+      <button class="opt" data-a="true">3800</button>
+      <button class="opt">100</button>
+      <button class="opt">2500</button>
+      <div class="why" style="display:none">50² + 30² + 20² = 2500 + 900 + 400 = 3800.</div>
+    </div></details>
+  </section>
+</div>
 
-  <footer>
-    Révision Express pour Astrid • Bonne chance !
-  </footer>
+<div class="tab" id="tab-s03">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">La contrainte budgétaire montre tous les paniers accessibles. Sa pente est −(Px/Py).</p></div>
+  <section>
+    <h2>Consommation</h2>
+    <div class="sheet key">Pente de la droite de budget = −(Px / Py). Un changement de revenu la déplace parallèlement. Un changement de prix la fait pivoter.</div>
+    <svg class="fig" viewBox="0 0 400 200"><line x1="40" y1="160" x2="360" y2="40" stroke="var(--demand)" stroke-width="3"/><text x="20" y="170">Y</text><text x="360" y="30">X</text></svg>
+    <details><summary>Exercice : pente</summary><div class="body">
+      <p>Px = 5, Py = 2. Quelle est la pente ?</p>
+      <button class="opt" data-a="true">−2,5</button>
+      <button class="opt">−0,4</button>
+      <button class="opt">2,5</button>
+      <div class="why" style="display:none">Pente = −(5/2) = −2,5.</div>
+    </div></details>
+  </section>
+</div>
 
-  <script>
-    // Liquid cursor
-    const cursor = document.getElementById('cursor');
-    document.addEventListener('mousemove', (e) => {
-      cursor.style.left = (e.clientX - 11) + 'px';
-      cursor.style.top = (e.clientY - 11) + 'px';
-    });
-    document.addEventListener('mousedown', () => cursor.style.transform = 'scale(0.65)');
-    document.addEventListener('mouseup', () => cursor.style.transform = 'scale(1)');
+<div class="tab" id="tab-s04">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Profit = RT − CT. On maximise quand Rm = Cm (en concurrence parfaite P = Rm).</p></div>
+  <section>
+    <h2>Production</h2>
+    <div class="sheet key">Coût moyen = CT / Q. Coût marginal = ΔCT / ΔQ. Seuil de fermeture = minimum du coût variable moyen.</div>
+    <div class="grid">
+      <div class="sheet"><h3>Profit économique</h3>Inclut les coûts d’opportunité.</div>
+      <div class="sheet"><h3>Profit comptable</h3>Seulement les coûts explicites.</div>
+    </div>
+    <details><summary>Exercice : profit</summary><div class="body">
+      <p>RT = 120 000, CT = 95 000. Profit ?</p>
+      <button class="opt" data-a="true">25 000</button>
+      <button class="opt">15 000</button>
+      <button class="opt">120 000</button>
+      <div class="why" style="display:none">120 000 − 95 000 = 25 000.</div>
+    </div></details>
+  </section>
+</div>
 
-    function showSection(id) {
-      document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
-      document.getElementById(id).style.display = 'block';
+<div class="tab" id="tab-s05">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">En concurrence parfaite : P = RM = Rm = Cm. Long terme : profit économique nul.</p></div>
+  <section>
+    <h2>Concurrence parfaite</h2>
+    <div class="sheet key">Règle d’optimisation : produire tant que P ≥ Cm. Seuil de rentabilité = min CM. Seuil de fermeture = min CVM.</div>
+    <svg class="fig" viewBox="0 0 400 220"><line x1="50" y1="180" x2="350" y2="60" stroke="var(--supply)" stroke-width="3"/><line x1="50" y1="100" x2="350" y2="100" stroke="var(--demand)" stroke-width="2" stroke-dasharray="5 5"/><text x="30" y="110">P</text></svg>
+  </section>
+</div>
+
+<div class="tab" id="tab-s07">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Monopole : RM < P. Oligopole : interdépendance, équilibre de Nash. Discrimination possible si pouvoir de marché + séparation des marchés.</p></div>
+  <section>
+    <h2>Structures non concurrentielles</h2>
+    <div class="grid">
+      <div class="sheet"><h3>Monopole</h3>Un seul vendeur. Produit où Rm = Cm, puis monte le prix sur la demande.</div>
+      <div class="sheet"><h3>Oligopole</h3>Quelques firmes. Nash = aucune déviation unilatérale profitable.</div>
+      <div class="sheet"><h3>Discrimination</h3>Prix différents selon élasticités. Conditions : pouvoir de marché, pas d’arbitrage, marchés séparables.</div>
+    </div>
+    <details><summary>Exercice : monopole</summary><div class="body">
+      <p>En monopole, on a toujours :</p>
+      <button class="opt" data-a="true">RM < P</button>
+      <button class="opt">P = Cm</button>
+      <button class="opt">Nombreux vendeurs</button>
+      <div class="why" style="display:none">La recette marginale est inférieure au prix car baisser le prix pour vendre une unité de plus affecte aussi les unités précédentes.</div>
+    </div></details>
+  </section>
+</div>
+
+<div class="tab" id="tab-s08">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Marché du travail. Un salaire minimum au-dessus de l’équilibre crée un surplus d’offre (chômage).</p></div>
+  <section>
+    <h2>Facteurs de production</h2>
+    <div class="sheet key">Salaire minimum = prix plancher. Si fixé au-dessus de l’équilibre → quantité offerte > quantité demandée → chômage.</div>
+  </section>
+</div>
+
+<div class="tab" id="tab-s09">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Porter (5 forces + demande), groupes stratégiques, chaîne de valeur. Puis choix d’une stratégie : coûts bas, différenciation ou niche.</p></div>
+  <section>
+    <h2>Analyse stratégique</h2>
+    <div class="grid">
+      <div class="sheet"><h3>5 forces</h3>Rivalité, entrants, substituts, clients, fournisseurs.</div>
+      <div class="sheet"><h3>Groupes stratégiques</h3>Firmes qui suivent des stratégies comparables.</div>
+      <div class="sheet"><h3>Chaîne de valeur</h3>Activités principales + de soutien. Chercher les écarts de coût.</div>
+    </div>
+  </section>
+</div>
+
+<div class="tab" id="tab-s10">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Coûts de transaction, droits de propriété, problème d’agence (principal-agent). Frontières de la firme : faire, faire faire, co-faire.</p></div>
+  <section>
+    <h2>Gouvernance I</h2>
+    <div class="sheet key">Coûts de transaction = recherche + négociation + contrôle. Problème d’agence : l’agent peut avoir des intérêts différents du principal.</div>
+  </section>
+</div>
+
+<div class="tab" id="tab-s11">
+  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Mondialisation. Gains du libre-échange via avantages comparatifs. Règles d’origine dans les accords régionaux.</p></div>
+  <section>
+    <h2>Gouvernance II & mondialisation</h2>
+    <div class="sheet key">Le libre-échange repose sur les avantages comparatifs, pas seulement absolus. Les coûts d’ajustement sont souvent concentrés à court terme.</div>
+  </section>
+</div>
+
+<div class="tab" id="tab-quiz">
+  <div class="sheet">
+    <span class="eyebrow">Quiz global</span>
+    <h2>10 questions mélangées</h2>
+    <div id="quiz-area"></div>
+    <button class="primary" id="start-quiz">Commencer</button>
+  </div>
+</div>
+
+</main>
+
+<footer>Cahier de révision ECN1463 · Pour Astrid · Examen 16 décembre 2026</footer>
+
+<script>
+const svg = document.getElementById('hero-fig');
+function draw(shift = 100) {
+  const d0 = 180 - (shift - 100) * 0.6;
+  svg.innerHTML = `
+    <line x1="40" y1="200" x2="360" y2="200" stroke="var(--ink)" stroke-width="2"/>
+    <line x1="40" y1="200" x2="40" y2="20" stroke="var(--ink)" stroke-width="2"/>
+    <line x1="40" y1="180" x2="340" y2="40" stroke="var(--supply)" stroke-width="3"/>
+    <line x1="40" y1="${d0}" x2="340" y2="${d0-140}" stroke="var(--demand)" stroke-width="3"/>
+    <circle cx="190" cy="${(180 + d0)/2 - 20}" r="5" fill="var(--ink)"/>
+    <text x="200" y="30">D</text><text x="320" y="50">S</text>
+  `;
+  document.getElementById('readout').textContent = `Équilibre déplacé (demande ${shift > 100 ? '↑' : shift < 100 ? '↓' : '='})`;
+}
+document.getElementById('shift').addEventListener('input', e => draw(+e.target.value));
+draw(100);
+
+const tabs = document.querySelectorAll('[data-tab]');
+function show(t) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  document.getElementById('tab-' + t).classList.add('on');
+  tabs.forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+}
+tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+show('s02');
+
+document.querySelectorAll('.opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const why = btn.parentElement.querySelector('.why');
+    if (btn.dataset.a) {
+      btn.classList.add('right');
+    } else {
+      btn.classList.add('wrong');
     }
+    if (why) why.style.display = 'block';
+  });
+});
 
-    // Quiz data (15 questions)
-    const questions = [
-      { q: "Que mesure l'IHH ?", options: ["La concentration du marché", "Le profit", "Le coût moyen", "Le salaire"], a: 0 },
-      { q: "Combien de conditions pour la concurrence parfaite ?", options: ["3", "4", "5", "6"], a: 2 },
-      { q: "La pente de la contrainte budgétaire est :", options: ["Px/Py", "–Px/Py", "Py/Px", "0"], a: 1 },
-      { q: "Profit = ", options: ["RT + CT", "RT - CT", "CM - Cm", "P x Q"], a: 1 },
-      { q: "En concurrence parfaite, l'optimum est :", options: ["Rm = RM = Cm", "P > Cm", "RM > Cm", "Seuil de fermeture"], a: 0 },
-      { q: "Le seuil de fermeture correspond à :", options: ["CM min", "CVM min", "CF", "RT max"], a: 1 },
-      { q: "En monopole, on a :", options: ["P = Cm", "RM = P", "RM < P", "Nombreux vendeurs"], a: 2 },
-      { q: "L'équilibre de Nash est :", options: ["Toujours Pareto optimal", "Aucune déviation unilatérale profitable", "Coopération", "Prix unique"], a: 1 },
-      { q: "La discrimination par les prix nécessite :", options: ["Concurrence parfaite", "Pouvoir de marché + séparation", "Produit homogène", "Libre entrée"], a: 1 },
-      { q: "Un salaire minimum au-dessus de l'équilibre crée :", options: ["Pénurie de travail", "Surplus d'offre (chômage)", "Équilibre", "Hausse de la demande"], a: 1 },
-      { q: "Combien de forces dans le modèle de Porter ?", options: ["3", "4", "5", "6"], a: 2 },
-      { q: "Les coûts de transaction incluent :", options: ["Seulement le salaire", "Recherche, négociation, contrôle", "Uniquement le loyer", "Coût marginal"], a: 1 },
-      { q: "Le problème d'agence concerne :", options: ["Principal et agent", "Offre et demande", "Monopole", "Libre-échange"], a: 0 },
-      { q: "Le libre-échange se base sur :", options: ["Avantages absolus uniquement", "Avantages comparatifs", "Protectionnisme", "Monopole"], a: 1 },
-      { q: "Exemple camerounais de produit proche de la concurrence parfaite :", options: ["DALOVAAS seul", "Pain haricots des rues", "Groupe Dynamite", "Monopole de frites"], a: 1 }
-    ];
-
-    let current = 0;
-    let score = 0;
-    let timerInterval;
-    let seconds = 0;
-
-    function startQuiz() {
-      document.getElementById('start-btn').style.display = 'none';
-      current = 0;
-      score = 0;
-      seconds = 0;
-      showQuestion();
-      timerInterval = setInterval(() => {
-        seconds++;
-        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
-        const s = String(seconds % 60).padStart(2, '0');
-        document.getElementById('timer').textContent = `Temps : ${m}:${s}`;
-      }, 1000);
-    }
-
-    function showQuestion() {
-      const q = questions[current];
-      const area = document.getElementById('question-area');
-      area.innerHTML = `<div class="question">${current + 1}/15. ${q.q}</div><div class="options">${q.options.map((o, i) => `<label><input type="radio" name="opt" value="${i}"> ${o}</label>`).join('')}</div>`;
-      document.getElementById('next-btn').style.display = 'inline-block';
-      document.getElementById('progress').style.width = ((current) / 15 * 100) + '%';
-    }
-
-    function nextQuestion() {
-      const selected = document.querySelector('input[name="opt"]:checked');
-      if (!selected) { alert('Choisis une réponse !'); return; }
-      if (parseInt(selected.value) === questions[current].a) score++;
-      current++;
-      if (current < questions.length) {
-        showQuestion();
-      } else {
-        clearInterval(timerInterval);
-        document.getElementById('question-area').innerHTML = `<h2>Quiz terminé !</h2><p>Score : ${score}/15</p><p>Temps : ${document.getElementById('timer').textContent}</p>`;
-        document.getElementById('next-btn').style.display = 'none';
-        document.getElementById('progress').style.width = '100%';
-      }
-    }
-
-    // Show resume by default
-    showSection('resume');
-  </script>
+const quizQuestions = [
+  {q:"Que mesure l'IHH ?", opts:["Concentration du marché","Profit","Coût moyen","Salaire"], a:0},
+  {q:"Pente de la contrainte budgétaire ?", opts:["Px/Py","−Px/Py","Py/Px","0"], a:1},
+  {q:"Profit =", opts:["RT + CT","RT − CT","CM − Cm","P × Q"], a:1},
+  {q:"En concurrence parfaite, optimum :", opts:["Rm = RM = Cm","P > Cm","RM > Cm","Seuil de fermeture"], a:0},
+  {q:"Seuil de fermeture =", opts:["CM min","CVM min","CF","RT max"], a:1},
+  {q:"En monopole :", opts:["P = Cm","RM = P","RM < P","Nombreux vendeurs"], a:2},
+  {q:"Équilibre de Nash :", opts:["Toujours Pareto optimal","Aucune déviation unilatérale profitable","Coopération","Prix unique"], a:1},
+  {q:"Salaire minimum au-dessus de l'équilibre crée :", opts:["Pénurie de travail","Surplus d'offre (chômage)","Équilibre","Hausse de la demande"], a:1},
+  {q:"Combien de forces dans Porter ?", opts:["3","4","5","6"], a:2},
+  {q:"Coûts de transaction incluent :", opts:["Seulement le salaire","Recherche, négociation, contrôle","Uniquement le loyer","Coût marginal"], a:1}
+];
+let qIdx = 0, score = 0;
+document.getElementById('start-quiz').onclick = () => {
+  qIdx = 0; score = 0;
+  renderQ();
+};
+function renderQ() {
+  const area = document.getElementById('quiz-area');
+  if (qIdx >= quizQuestions.length) {
+    area.innerHTML = `<h3>Terminé !</h3><p>Score : ${score}/${quizQuestions.length}</p>`;
+    return;
+  }
+  const q = quizQuestions[qIdx];
+  area.innerHTML = `<p><strong>${qIdx+1}/${quizQuestions.length}. ${q.q}</strong></p>` +
+    q.opts.map((o,i) => `<button class="opt" data-i="${i}">${o}</button>`).join('');
+  area.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (+b.dataset.i === q.a) { score++; b.classList.add('right'); }
+    else b.classList.add('wrong');
+    setTimeout(() => { qIdx++; renderQ(); }, 600);
+  });
+}
+</script>
 </body>
 </html>
