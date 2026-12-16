@@ -272,7 +272,7 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
     <div><b>Prof. Ngono</b><small id="prof-count">Examen à 19 h</small></div>
     <div style="display:flex;gap:5px">
       <button class="ic" id="prof-notif" title="Recevoir mes messages quand je quitte l’écran">🔔 Rappels</button>
-      <button class="ic" id="prof-voice" title="Le prof lit ses messages à voix haute">🔈 Voix</button>
+      <button class="ic" id="prof-voice" title="Activer ou couper la voix du prof">🔈 Voix</button>
       <button class="ic" id="prof-close" aria-label="Fermer">×</button>
     </div>
   </div>
@@ -282,6 +282,7 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
     <button data-c="faibles">Mes points faibles</button>
     <button data-c="examen">Par où commencer ?</button>
     <button data-c="pause">Je fais une pause</button>
+    <button data-c="voix">Change de voix</button>
   </div>
   <div class="prof-in">
     <input id="prof-input" placeholder="Écris au prof…" autocomplete="off">
@@ -491,12 +492,39 @@ function animate(text, point){
   clearTimeout(talkT);
   talkT=setTimeout(()=>fig.classList.remove('talking','pointing'), Math.min(4200, 400+text.length*38));
 }
-function speak(text){
-  if(!st.voice || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text.replace(/[ε×−]/g,m=>({'ε':'epsilon','×':'fois','−':'moins'}[m])));
-  u.lang='fr-FR'; u.rate=1.05; speechSynthesis.speak(u);
+/* Voix du prof : meilleure voix française du navigateur, phrase par phrase */
+let voices=[], unlocked=false, pending=null;
+function frVoices(){
+  const all=('speechSynthesis' in window)?speechSynthesis.getVoices():[];
+  const fr=all.filter(v=>/^fr/i.test(v.lang));
+  const rank=v=>(/natural|neural|online/i.test(v.name)?0:/google/i.test(v.name)?1:/amélie|amelie|thomas|audrey|marie|sylvie|antoine|jean/i.test(v.name)?2:3)*2+(/fr-CA/i.test(v.lang)?0:1);
+  return fr.sort((a,b)=>rank(a)-rank(b));
 }
+function loadVoices(){voices=frVoices();}
+if('speechSynthesis' in window){loadVoices(); speechSynthesis.onvoiceschanged=loadVoices;}
+const voiceOn=()=>st.voiceOn!==false;
+function speak(text){
+  if(!voiceOn() || !('speechSynthesis' in window)) return;
+  if(!unlocked){pending=text;return;}
+  speechSynthesis.cancel();
+  const clean=text.replace(/\|ε\|/g,'valeur absolue d’epsilon').replace(/[ε×−≈|]/g,m=>({'ε':'epsilon','×':'fois','−':'moins','≈':'environ','|':''}[m]))
+    .replace(/\bRm\b/g,'R petit m').replace(/\bRM\b/g,'R grand M').replace(/\bCm\b/g,'coût marginal').replace(/\bCM\b/g,'coût moyen')
+    .replace(/\bS0?(\d+)\b/g,'séance $1').replace(/%/g,' pour cent').replace(/FCFA/g,'francs CFA');
+  const parts=clean.split(/(?<=[.!?:;])\s+/).filter(Boolean);
+  const v=voices[(st.voiceIdx||0)%Math.max(voices.length,1)];
+  parts.forEach((t,i)=>{
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang=v?v.lang:'fr-FR'; if(v) u.voice=v; u.rate=1; u.pitch=1;
+    u.onstart=()=>{clearTimeout(talkT); fig.classList.add('talking');};
+    u.onend=()=>{if(i===parts.length-1) fig.classList.remove('talking','pointing');};
+    speechSynthesis.speak(u);
+  });
+}
+function unlock(){
+  if(unlocked) return; unlocked=true;
+  if(pending){const t=pending; pending=null; speak(t);}
+}
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{once:false,passive:true}));
 const isOpen=()=>panelP.classList.contains('open');
 function nudge(text){
   bubble.textContent=text; bubble.classList.add('on');
@@ -571,6 +599,12 @@ function answer(q,ok,btn,box,ans){
     nav.appendChild(gb);
   }
 }
+function changeVoice(){
+  loadVoices();
+  if(!voices.length){say("Ton navigateur n’a pas de voix française. Essaie Chrome ou Edge.");return;}
+  st.voiceIdx=((st.voiceIdx||0)+1)%voices.length; st.voiceOn=true; save(); paintVoice(); unlocked=true;
+  say("Voici ma voix numéro "+(st.voiceIdx+1)+" sur "+voices.length+". Clique encore pour en essayer une autre.");
+}
 function faibles(){
   const rows=['S03','S07','S09','Offres'].map(s=>{const r=st.sess[s]||{ok:0,bad:0};const n=r.ok+r.bad;return {s,n,ok:r.ok,bad:r.bad};});
   const tried=rows.filter(r=>r.n);
@@ -602,18 +636,20 @@ document.getElementById('prof-send').onclick=send;
 inp.addEventListener('keydown',e=>{if(e.key==='Enter') send();});
 document.querySelectorAll('.prof-chips button').forEach(b=>b.onclick=()=>{
   const c=b.dataset.c; add(b.textContent,'user');
-  ({question:()=>ask(),faibles,examen:plan,pause:()=>handle('pause')})[c]();
+  ({question:()=>ask(),faibles,examen:plan,pause:()=>handle('pause'),voix:changeVoice})[c]();
 });
 fig.addEventListener('click',()=>isOpen()?close():open());
 bubble.addEventListener('click',open);
 document.getElementById('prof-close').onclick=close;
 
-/* Voix */
+/* Bouton voix */
 const vb=document.getElementById('prof-voice');
-const paintVoice=()=>vb.textContent=st.voice?'🔊 Voix':'🔈 Voix';
+const paintVoice=()=>vb.textContent=voiceOn()?'🔊 Voix':'🔇 Voix';
 paintVoice();
-vb.onclick=()=>{st.voice=!st.voice;save();paintVoice(); if(st.voice) speak("D’accord, je te parle à voix haute.");};
-
+vb.onclick=()=>{
+  st.voiceOn=!voiceOn(); save(); paintVoice();
+  if(voiceOn()){unlocked=true; speak("D’accord, je te parle à voix haute.");} else if('speechSynthesis' in window) speechSynthesis.cancel();
+};
 /* Rappels hors de l'écran (notifications du navigateur) */
 const nb=document.getElementById('prof-notif');
 const canNotif='Notification' in window;
@@ -699,7 +735,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 
 /* Accueil */
 const h=new Date().getHours();
-add((h<12?"Bonjour ":"Salut ")+NOM+", je suis Prof. Ngono. "+left()+". Je te pose des questions sur S03, S07 et S09, je note où tu bloques, et je t’écris si tu quittes l’écran (active 🔔 Rappels).");
+add((h<12?"Bonjour ":"Salut ")+NOM+", je suis Prof. Ngono. "+left()+". Je te pose des questions sur S03, S07 et S09, je note où tu bloques, et je t’écris si tu quittes l’écran (active 🔔 Rappels). Je te parle à voix haute : 🔊 Voix pour couper.");
 setTimeout(()=>{say("On commence par une question ?",{point:true}); ask();},1800);
 })();
 </script>
