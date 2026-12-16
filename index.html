@@ -284,14 +284,24 @@ const OFFRES=[
    ['Suivre les tendances consommateurs, l’inflation et les prix de la concurrence','S03 contrainte budgétaire et prix relatif (livre ch. 2, §1.1 et §1.5) ; S02 IHH et S07 oligopole'],
    ['Analyser ventes, coûts et comportements d’achat','S03 choix du consommateur ; S04 coûts et marge (P − coût)'],
    ['Optimiser les prix selon la demande et l’évolution des coûts','S05 et S07 règle Rm = Cm ; S04 coût marginal'],
-   ['Position concurrentielle, rentabilité de la stratégie de prix','S09 modèle des 5+1 forces, stratégies de domination par les coûts et de différenciation ; S07 oligopole, équilibre de Nash (livre ch. 4)']],
+   ['Position concurrentielle, rentabilité de la stratégie de prix','S09 modèle des 5+1 forces, stratégies de domination par les coûts et de différenciation ; S07 oligopole, équilibre de Nash (livre ch. 4)'],
+   ['Diriger les initiatives de prix à l’aide des données internes','S03 élasticité-prix (mesurer la réaction des ventes) ; S05 et S07 règle Rm = Cm'],
+   ['Tests A/B et nouveaux outils pour ajuster les prix','S03 élasticité-prix : le test mesure la variation de la quantité quand le prix change'],
+   ['Collaborer avec Finances, Mise en marché et Marketing','S09 chaîne de valeur : liens entre marketing-vente et activités de soutien'],
+   ['Indicateur : augmentation de la marge brute par catégorie','S04 coûts et marge (P − coût) ; S03 élasticité par catégorie'],
+   ['Indicateur : exactitude, conformité et adoption des prix en magasin','S10 relation de mandat (principal-agent) avec les magasins affiliés']],
   manque:['SQL, Excel avancé et Power BI ou Tableau : outils, pas vus en cours','Tests A/B pour ajuster les prix : méthode statistique d’expérimentation','Modèles de prix sur de gros ensembles de données','Mentorat d’analystes : leadership, hors cours'],
   pq:[
    ['La recette totale dépend de la réaction des clients au prix. Demande élastique : baisser le prix fait monter la recette. Demande peu élastique : monter le prix la fait monter. Vendre à des prix différents selon les groupes capte plus de revenu, et le meilleur prix est là où Rm = Cm.','Rona fait un rabais de volume aux entrepreneurs (ils comparent et achètent en gros), mais garde le prix normal pour le bricoleur pressé. Chaque groupe paie ce qu’il accepte.'],
    ['L’inflation réduit le pouvoir d’achat : la droite de budget recule, donc les clients comparent les prix relatifs et changent leurs achats. Et dans un oligopole (peu de grandes chaînes), le prix d’un rival change directement la demande de Rona.','Si une chaîne rivale baisse le prix de la peinture, Rona doit réagir, sinon les bricoleurs vont acheter chez le rival.'],
    ['Le choix du consommateur explique quoi et combien les clients achètent selon leurs goûts et leur budget. Les coûts disent ce que chaque vente rapporte vraiment : marge = prix − coût.','Un outil très vendu mais avec une petite marge peut rapporter moins qu’un outil moins vendu avec une grosse marge.'],
    ['Le profit est au maximum quand la dernière unité vendue rapporte autant qu’elle coûte : Rm = Cm. Si le coût monte, le Cm monte, donc le bon prix monte aussi.','Le prix du bois augmente chez le fournisseur : le Cm des planches monte, Rona revoit leur prix.'],
-   ['Les 5+1 forces montrent qui a du pouvoir dans le secteur. La stratégie (coûts les plus bas ou différenciation) dit comment Rona gagne. L’équilibre de Nash : chaque chaîne choisit son prix en tenant compte des autres.','Rona peut miser sur le conseil et le service aux pros (différenciation) plutôt que sur le prix le plus bas.']],
+   ['Les 5+1 forces montrent qui a du pouvoir dans le secteur. La stratégie (coûts les plus bas ou différenciation) dit comment Rona gagne. L’équilibre de Nash : chaque chaîne choisit son prix en tenant compte des autres.','Rona peut miser sur le conseil et le service aux pros (différenciation) plutôt que sur le prix le plus bas.'],
+   ['Décider un prix avec des données, c’est mesurer comment les ventes réagissent au prix (élasticité), puis choisir la quantité où Rm = Cm.','Les données de caisse montrent que les ventes de peinture baissent peu quand le prix monte : demande peu élastique, Rona peut monter un peu le prix.'],
+   ['Un test A/B compare deux prix sur deux groupes de magasins. La différence de ventes donne l’élasticité réelle, le concept de S03.','Vis à 4,99 $ dans 10 magasins et à 5,49 $ dans 10 autres : on compare les quantités vendues.'],
+   ['La chaîne de valeur montre que le prix (marketing-vente) dépend des autres activités : les finances donnent les coûts, la mise en marché fixe l’assortiment. Il faut les coordonner.','Une promo décidée par le Marketing doit garder une marge que les Finances acceptent.'],
+   ['La marge brute, c’est prix − coût. Selon l’élasticité de chaque catégorie, on peut monter la marge là où les clients réagissent peu.','Marge plus haute sur les petits accessoires (peu élastiques), plus basse sur le bois (les pros comparent).'],
+   ['Les magasins affiliés sont des agents : Rona (le principal) fixe le prix, mais ne voit pas tout ce qu’ils font. Il faut des règles et des contrôles pour que le prix soit bien appliqué.','Rona vérifie que les affiliés affichent le bon prix en tablette et en caisse.']],
   mpq:[
    ['Le cours explique l’élasticité et la marge, mais pas les outils pour aller chercher et traiter les données de ventes. Sans SQL ni Power BI, l’analyste ne peut pas calculer ces chiffres sur des milliers de produits.','Il me faudrait une formation en SQL et en Power BI ou Tableau.'],
    ['Le cours dit qu’une baisse de prix change la quantité vendue, mais pas comment le prouver. Un test A/B compare deux prix sur deux groupes de magasins : c’est une méthode statistique, pas vue en cours.','Il me faudrait un cours de statistique : tests A/B et tests d’hypothèse.'],
@@ -307,7 +317,12 @@ const OFFRES=[
    ['Évaluer le paysage concurrentiel, menaces et opportunités','S09 5+1 forces et groupes stratégiques ; S02 IHH (livre ch. 1)'],
    ['Soutenir les négociations avec les fournisseurs','S09 pouvoir de négociation des fournisseurs ; S10 coûts de transaction (Williamson : spécificité des actifs, fréquence, incertitude, durée), faire ou faire faire (livre ch. 3, §4.1)'],
    ['Suivre les économies de coûts','S04 coût moyen, coût marginal (livre ch. 3, §1.1) ; S10 et S11 économies d’échelle et d’envergure'],
-   ['Stratégies tirées de l’analyse du marché','S09 chaîne de valeur (logistique entrante)']],
+   ['Stratégies tirées de l’analyse du marché','S09 chaîne de valeur (logistique entrante)'],
+   ['Identifier les opportunités et les risques du marché','S09 5+1 forces (menaces et opportunités) ; S11 risques liés au commerce international'],
+   ['Outils d’intelligence : tableaux de bord et bases de données','S02 prix et quantités du marché ; S04 coût moyen : ce que le tableau de bord doit suivre'],
+   ['Indicateurs clés : OTD, ADL, DRs, économies de coûts','S09 chaîne de valeur (logistique entrante) ; S04 coût moyen'],
+   ['Prévisions de marché à court et à long terme','S04 et S05 court terme (facteurs fixes) et long terme (tout varie, entrée et sortie d’entreprises) ; S02 offre et demande'],
+   ['Rapports d’analyse à la direction générale','S10 gouvernance : relation de mandat, la direction (principal) a besoin d’information']],
   manque:['Tableaux de bord et bases de données (Power BI, Tableau)','Indicateurs logistiques (OTD, ADL) : vocabulaire de la chaîne d’approvisionnement','Prévisions de marché à court et long terme : méthodes statistiques','Réglementations et conformité de l’industrie'],
   pq:[
    ['Le prix des intrants vient de l’offre et de la demande. Si la capacité des fournisseurs baisse, l’offre recule et le prix monte. La mondialisation relie le marché d’ici aux marchés du monde.','Une mauvaise récolte ailleurs dans le monde fait monter le prix des grains que Sollio achète.'],
@@ -315,7 +330,12 @@ const OFFRES=[
    ['L’IHH mesure si le marché est concentré (peu de gros joueurs). Les 5+1 forces montrent les menaces : rivaux, substituts, nouveaux entrants, clients, fournisseurs.','Si 3 grands fournisseurs d’engrais ont presque tout le marché, l’IHH est élevé : Sollio a peu de choix.'],
    ['Moins il y a de fournisseurs, plus ils ont de pouvoir sur le prix. Les coûts de transaction (chercher, négocier, surveiller) disent s’il vaut mieux acheter au marché, signer un contrat long ou faire soi-même.','Pour un intrant rare, acheté souvent, Sollio a intérêt à un contrat de long terme avec le fournisseur.'],
    ['Acheter et transporter en plus grande quantité baisse le coût moyen : économies d’échelle. Partager camions et entrepôts entre plusieurs produits : économies d’envergure.','Un camion plein d’engrais et de semences coûte moins par tonne qu’un camion à moitié vide.'],
-   ['L’approvisionnement est la logistique entrante de la chaîne de valeur. L’améliorer baisse les coûts ou améliore le service, et ça crée un avantage concurrentiel.','Livrer les semences à temps au printemps, c’est un vrai avantage pour les producteurs membres.']],
+   ['L’approvisionnement est la logistique entrante de la chaîne de valeur. L’améliorer baisse les coûts ou améliore le service, et ça crée un avantage concurrentiel.','Livrer les semences à temps au printemps, c’est un vrai avantage pour les producteurs membres.'],
+   ['Les 5+1 forces montrent d’où viennent les menaces (fournisseurs puissants, substituts, rivaux) et où sont les occasions. Le commerce international ajoute des risques : tarifs, frontières.','Un nouveau fournisseur d’engrais en Ontario : opportunité. Un tarif américain : risque.'],
+   ['Le cours dit quels chiffres comptent : prix et quantités du marché (S02), coût moyen par tonne (S04). Le tableau de bord sert à suivre ces chiffres. L’outil lui-même, c’est la question 2.','Un tableau qui suit chaque semaine le prix des grains et le coût moyen du transport.'],
+   ['Ces indicateurs mesurent la logistique entrante de la chaîne de valeur : livrer à temps, au bon coût. Les économies de coûts se lisent dans le coût moyen.','OTD = part des livraisons faites à temps aux producteurs.'],
+   ['À court terme, certains facteurs sont fixes (entrepôts, camions). À long terme, tout peut changer et des entreprises entrent ou sortent du marché. Une prévision doit tenir compte des deux.','Court terme : le prix de l’engrais ce printemps. Long terme : un nouveau concurrent qui construit une usine.'],
+   ['Dans une coopérative, la direction et les membres (principal) délèguent aux gestionnaires (agent). Les rapports réduisent l’asymétrie d’information entre eux.','Un rapport mensuel à la direction sur les prix des intrants et les risques fournisseurs.']],
   mpq:[
    ['Le cours explique l’offre, la demande et les coûts, mais pas les outils pour suivre ces chiffres chaque semaine. Il faut savoir construire des tableaux de bord et interroger une base de données.','Il me faudrait une formation en Power BI ou Tableau, et en bases de données.'],
    ['OTD (livraisons à temps) et ADL sont des indicateurs de logistique. Le cours voit la chaîne de valeur de Porter, mais pas la mesure de la performance d’une chaîne d’approvisionnement.','Il me faudrait un cours de gestion de la chaîne d’approvisionnement.'],
@@ -367,6 +387,7 @@ const card=o=>`
    ${o.pq?'<p class="pq-tip">👆 Touche une tâche pour voir le « parce que ».</p>':''}
    ${o.map.map(([t,s],i)=>o.pq&&o.pq[i]?`<details class="sheet pq-d" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--shadow)"><summary><strong>${esc(t)}</strong><br><span style="color:var(--demand)">→ ${esc(s)}</span><span class="pq-more">Parce que… ▾</span></summary><div class="pq-why"><p><b>Parce que :</b> ${esc(o.pq[i][0])}</p><p><b>Exemple :</b> ${esc(o.pq[i][1])}</p></div></details>`:`<div class="sheet" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--shadow)"><strong>${esc(t)}</strong><br><span style="color:var(--demand)">→ ${esc(s)}</span></div>`).join('')}
    <p class="eyebrow" style="margin:14px 0 4px">Question 2 : connaissances insuffisantes</p>
+   ${o.mpq?'<div class="sheet key" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--demand)"><strong>Modèle pour écrire</strong><br>Tâche → ce qui me manque (outil ou méthode précis) → parce que.<br><em>Exemple : « Exécuter des tests A/B sur les prix. Il me manque la méthode statistique pour les monter et les lire. Parce que le cours explique l’élasticité, mais pas comment la mesurer avec de vraies données. »</em><br><b>Ne mets pas</b> le bilinguisme, la communication ou les années d’expérience : le cours n’aurait pas pu te les donner.</div>':''}
    ${o.mpq?'<p class="pq-tip">👆 Touche un manque pour voir le « parce que » et ce qu’il faudrait apprendre.</p>'+o.manque.map((m,i)=>o.mpq[i]?`<details class="sheet warn pq-d" style="margin:6px 0;padding:9px 12px"><summary><strong>${esc(m)}</strong><span class="pq-more">Parce que… ▾</span></summary><div class="pq-why"><p><b>Parce que :</b> ${esc(o.mpq[i][0])}</p><p><b>À écrire :</b> ${esc(o.mpq[i][1])}</p></div></details>`:`<div class="sheet warn" style="margin:6px 0;padding:9px 12px">• ${esc(m)}</div>`).join(''):`<div class="sheet warn" style="margin:6px 0;padding:9px 12px">${o.manque.map(m=>'• '+esc(m)).join('<br>')}</div>`}
    ${o.lien?`<p style="margin:8px 0 0"><em>${esc(o.lien)}</em></p>`:''}
    <div class="check"><input type="checkbox" data-k="${o.k}"><span>Je peux expliquer cette offre sans regarder</span></div>
@@ -1417,7 +1438,7 @@ const hasPC=!!document.getElementById('tab-profc');
 const B=[
  {t:'Rona : les tâches',m:25,go:'rona',d:'Pour chaque tâche de Rona : dis à voix haute « tâche → séance → concept → parce que ». Touche « Parce que… » seulement pour vérifier.'},
  {t:'Pause',m:5,d:'Lève-toi, bois de l’eau. Loin de l’écran.'},
- {t:'Sollio : les tâches',m:25,go:'sol',d:'Même méthode pour les 6 tâches de Sollio. Une tâche à la fois.'},
+ {t:'Sollio : les tâches',m:25,go:'sol',d:'Même méthode pour les 11 tâches de Sollio. Une tâche à la fois.'},
  {t:'Pause',m:5,d:'Respire. Tu as fait les deux offres.'},
  {t:'Question 2 : ce que le cours ne couvre pas',m:25,go:'gap',d:'Pour chaque offre, trouve 2 tâches que le cours ne couvre pas assez, et dis pourquoi (outil, méthode ou métier hors cours).'},
  {t:'Pause',m:5,d:'Petite collation. Pas de téléphone.'},
