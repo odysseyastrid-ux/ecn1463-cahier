@@ -123,6 +123,13 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 .prof-in button{padding:9px 14px;background:var(--demand);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.prof-fig .head,.prof-fig .lid,.prof-fig.talking .mouth,.prof-badge.on{animation:none}}
 @media (max-width:520px){.prof-fig{width:88px}.prof-panel{bottom:120px}.prof-bubble{margin-bottom:56px;max-width:200px}}
+.clock{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:12px}
+.clock .sheet{margin:0;padding:12px 14px}
+.big{font:700 clamp(1.8rem,6vw,2.6rem)/1.05 var(--mono);color:var(--demand);font-variant-numeric:tabular-nums}
+.sw-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.sw-btns button{min-height:40px;padding:6px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--sheet);color:var(--ink);font-weight:700;cursor:pointer}
+.sw-btns button.go{background:var(--demand);color:#fff;border-color:var(--demand)}
+.cheer{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--ok-soft);border:2px solid var(--ok);font-weight:700;transition:opacity .4s}
 </style>
 </head>
 <body>
@@ -136,8 +143,62 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
     <div class="bar"><i id="prog"></i></div>
     <span id="progtxt" class="eyebrow">0 sur 0 compris</span>
   </div>
+  <div class="clock">
+    <div class="sheet key"><span class="eyebrow">Avant l’examen de 19 h</span><div class="big" id="cd">--:--:--</div></div>
+    <div class="sheet"><span class="eyebrow">Chronomètre de révision</span><div class="big" id="sw" style="color:var(--supply)">00:00</div>
+      <div class="sw-btns"><button class="go" id="sw-go">Démarrer</button><button id="sw-reset">Remettre à zéro</button><button id="sw-25">Bloc de 25 min</button></div></div>
+  </div>
+  <div class="cheer" id="cheer" role="status"></div>
 </header>
 
+<script>
+{
+/* Compte à rebours, chronomètre et encouragements */
+const pad=n=>String(n).padStart(2,'0');
+const cd=document.getElementById('cd');
+function tickCd(){
+  const now=new Date(), ex=new Date(now); ex.setHours(19,0,0,0);
+  let ms=ex-now;
+  if(ms<=0){cd.textContent='C’est l’heure !';return;}
+  const h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000), sec=Math.floor(ms%60000/1000);
+  cd.textContent=pad(h)+':'+pad(m)+':'+pad(sec);
+}
+tickCd(); setInterval(tickCd,1000);
+
+const sw=document.getElementById('sw'), go=document.getElementById('sw-go');
+let K='ecn-sw', st={run:false,start:0,acc:0,goal:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const elapsed=()=>st.acc+(st.run?Date.now()-st.start:0);
+function paint(){
+  let ms=elapsed();
+  if(st.goal){ms=Math.max(0,st.goal-ms);}
+  const t=Math.floor(ms/1000), h=Math.floor(t/3600);
+  sw.textContent=(h?h+':':'')+pad(Math.floor(t%3600/60))+':'+pad(t%60);
+  go.textContent=st.run?'Pause':(elapsed()?'Reprendre':'Démarrer');
+  if(st.goal && st.run && elapsed()>=st.goal){st.acc=st.goal;st.run=false;st.goal=0;save();cheer('Bloc de 25 minutes terminé. Bravo, prends 5 minutes de pause.');}
+}
+go.onclick=()=>{ if(st.run){st.acc=elapsed();st.run=false;} else {st.start=Date.now();st.run=true;} save(); paint(); };
+document.getElementById('sw-reset').onclick=()=>{st={run:false,start:0,acc:0,goal:0};save();paint();};
+document.getElementById('sw-25').onclick=()=>{st={run:true,start:Date.now(),acc:0,goal:25*60000};save();paint();cheer('C’est parti pour 25 minutes. Un seul onglet à la fois.');};
+setInterval(paint,500); paint();
+
+const MSG=[
+ 'Chaque question réussie avec le prof, c’est un réflexe de plus pour ce soir.',
+ 'Un bloc à la fois. Ce que tu fais maintenant compte plus que ce qu’il reste.',
+ 'Tu retiens en voyant : regarde un graphique 30 secondes, c’est déjà de la révision.',
+ 'Ton pain haricots est ton meilleur exemple. Relie chaque concept à lui.',
+ 'Rona et Sollio : 2 offres, et tu as la méthode en 5 étapes. Tu es prête.',
+ 'Une erreur maintenant, c’est un point gagné ce soir.',
+ 'Bois de l’eau, respire, puis une question avec le prof.',
+ 'Tu n’as pas besoin de tout savoir. Tu as besoin de bien relier tâche, séance et concept.'
+];
+const box=document.getElementById('cheer'); let i=Math.floor(Math.random()*MSG.length);
+function cheer(t){box.style.opacity=0; setTimeout(()=>{box.textContent=t; box.style.opacity=1;},300);}
+cheer(MSG[i]); setInterval(()=>{i=(i+1)%MSG.length; cheer(MSG[i]);},120000);
+window.ecnCheer=cheer;
+}
+</script>
 <div class="tabs"><div class="in">
   <button data-tab="exam">Examen</button>
   <button data-tab="s03">S03 Prix</button>
@@ -170,6 +231,28 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
       <div class="check"><input type="checkbox" data-k="exam-plan"><span>Je sais comment écrire ma réponse</span></div>
     </div>
   </details>
+  <details>
+    <summary>Comment faire le lien toi-même (5 étapes)</summary>
+    <div class="body">
+      <p>1. Souligne le verbe et l’objet de la tâche. Ex. : « <strong>optimiser les prix</strong> ».<br>
+      2. Demande-toi quelle variable bouge : prix, quantité, coût, concurrence, contrat, international.<br>
+      3. Relie la variable à la séance avec la table ci-dessous.<br>
+      4. Écris une phrase : <em>tâche → séance → concept → pourquoi</em>.<br>
+      5. Si la tâche demande un outil ou une méthode (logiciel, statistique, loi), c’est pour la question 2.</p>
+      <div class="sheet" style="margin:8px 0;padding:9px 12px;font-size:.95rem">
+        <strong>Concentration, nombre d’acteurs</strong> → S02<br>
+        <strong>Demande, prix, élasticité, budget</strong> → S03<br>
+        <strong>Coûts, profit, marge</strong> → S04<br>
+        <strong>Prix donné, Rm = Cm, seuils</strong> → S05<br>
+        <strong>Pouvoir de marché, segments, rivaux</strong> → S07<br>
+        <strong>Travail, salaires, effectifs</strong> → S08<br>
+        <strong>Concurrents, fournisseurs, chaîne de valeur</strong> → S09<br>
+        <strong>Contrats, négociation, mandat</strong> → S10<br>
+        <strong>Commerce international, géopolitique</strong> → S11
+      </div>
+      <div class="check"><input type="checkbox" data-k="exam-methode"><span>Je sais faire le lien seul·e</span></div>
+    </div>
+  </details>
   <div id="offres"></div>
 </div>
 
@@ -178,6 +261,8 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 {
 const OFFRES=[
  {k:'exam2',n:'Rona – Analyste principal·e, prix de détail',tag:'Ton offre 1',
+  ent:['Chaîne de quincailleries et de rénovation : magasins corporatifs et affiliés, enseignes RONA+, RONA et Dick’s Lumber','Clients : bricoleurs amateurs et professionnels de la construction','Le poste : analyste principal·e des prix, à Boucherville, relève du chef de service et soutient l’analyste des prix'],
+  cours:[['Structure du marché (S02, S07)','Quelques grandes chaînes de rénovation se surveillent : c’est un oligopole. Chaque prix de Rona dépend des prix des rivaux (équilibre de Nash).'],['Élasticité (S03)','Un client amateur compare les prix, sa demande est élastique. Un pro pressé l’est moins.'],['Discrimination par les prix (S07)','Prix différents pour amateurs et pros (3e degré), rabais selon le volume pour les entrepreneurs (2e degré).'],['Coûts et marge (S04, S05)','L’indicateur « marge brute » = prix − coût. Le bon prix suit la règle Rm = Cm.']],
   map:[
    ['Concevoir des systèmes et modèles de prix pour optimiser les revenus','S03 élasticité-prix et recette totale ; S07 discrimination par les prix, Rm = Cm'],
    ['Suivre les tendances consommateurs, l’inflation et les prix de la concurrence','S03 contrainte budgétaire (l’inflation réduit le pouvoir d’achat) ; S02 et S07 structure du marché, oligopole'],
@@ -187,6 +272,8 @@ const OFFRES=[
   manque:['SQL, Excel avancé et Power BI ou Tableau : outils, pas vus en cours','Tests A/B pour ajuster les prix : méthode statistique d’expérimentation','Modèles de prix sur de gros ensembles de données','Mentorat d’analystes : leadership, hors cours'],
   lien:'Pour toi : avec un pouvoir d’achat bas, la demande de pain haricots est élastique. Un prix trop haut fait fuir les clients.'},
  {k:'exam1',n:'Sollio Agriculture – Analyste de marché, chaîne d’approvisionnement',tag:'Ton offre 2',
+  ent:['Le plus grand réseau agricole au Canada, créé par et pour les producteurs il y a plus de 100 ans : une coopérative','Bureaux à Montréal et St-Hubert, partenaires comme Olymel et BMR','Le poste : analyste de marché de la chaîne d’approvisionnement, relève du gestionnaire Affaires et optimisation'],
+  cours:[['Concurrence parfaite (S02, S05)','Les produits agricoles ressemblent à la concurrence parfaite : beaucoup de producteurs, produit homogène, prix donné par le marché.'],['Chaîne de valeur et Porter (S09)','L’approvisionnement est la logistique entrante. Le pouvoir des fournisseurs pèse sur les coûts.'],['Gouvernance (S10)','Une coopérative appartient à ses producteurs : relation principal-agent entre membres et gestionnaires, coûts de transaction dans les contrats.'],['Mondialisation (S11)','Engrais, grains, transport : les prix mondiaux et les tarifs touchent directement la chaîne.']],
   map:[
    ['Suivre les tendances du marché mondial et régional : demande, capacité des fournisseurs','S02 offre et demande ; S03 demande ; S11 mondialisation'],
    ['Facteurs géopolitiques','S11 libre-échange, barrières tarifaires, avantages comparatifs'],
@@ -235,7 +322,9 @@ const card=o=>`
  <details${o.tag.startsWith('Ton offre')?' open':''}>
   <summary>${esc(o.n)}${o.tag?` · <span style="color:var(--demand)">${o.tag}</span>`:''}</summary>
   <div class="body">
-   <p class="eyebrow" style="margin:10px 0 4px">Question 1 : tâche → séance</p>
+   ${o.ent?`<p class="eyebrow" style="margin:10px 0 4px">L’entreprise</p><div class="sheet" style="margin:6px 0;padding:9px 12px">${o.ent.map(e=>'• '+esc(e)).join('<br>')}</div>`:''}
+   ${o.cours?`<p class="eyebrow" style="margin:14px 0 4px">En quoi elle est liée au cours</p>${o.cours.map(([t,d])=>`<div class="sheet key" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--demand)"><strong>${esc(t)}</strong><br>${esc(d)}</div>`).join('')}`:''}
+   <p class="eyebrow" style="margin:14px 0 4px">Question 1 : tâche → séance</p>
    ${o.map.map(([t,s])=>`<div class="sheet" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--shadow)"><strong>${esc(t)}</strong><br><span style="color:var(--demand)">→ ${esc(s)}</span></div>`).join('')}
    <p class="eyebrow" style="margin:14px 0 4px">Question 2 : connaissances insuffisantes</p>
    <div class="sheet warn" style="margin:6px 0;padding:9px 12px">${o.manque.map(m=>'• '+esc(m)).join('<br>')}</div>
@@ -531,6 +620,7 @@ const Q = [
  {id:'x7',s:'Offres',q:"Rona : « suivre l’inflation et les tendances des consommateurs ». Quelle séance ?",o:["S03 contrainte budgétaire (pouvoir d’achat)","S10 coûts de transaction","S02 IHH"],a:0,w:"L’inflation fait reculer la droite de budget réelle : les clients achètent moins ou cherchent des substituts (S03)."},
  {id:'x8',s:'Offres',q:"Sollio : quelle tâche est une connaissance insuffisante ?",o:["Développer des tableaux de bord Power BI","Évaluer la concurrence","Suivre la demande"],a:0,w:"Un outil logiciel n’est pas enseigné. Dis ce qui manque et comment le combler (formation Power BI)."},
  {id:'x9',s:'Offres',q:"Sollio : « élaborer des prévisions de marché à court et long terme ». Pour la question 2 de l’examen, c’est…",o:["en partie insuffisant : le cours donne la demande, pas les méthodes de prévision","entièrement couvert par S05","hors sujet"],a:0,w:"Le cours explique ce qui fait bouger la demande (S03, S11). Les modèles statistiques de prévision ne sont pas vus : dis-le."},
+ {id:'x11',s:'Offres',q:"Méthode : une tâche dit « négocier les contrats avec les transporteurs ». Quelle variable bouge, et quelle séance ?",o:["Contrats → S10 coûts de transaction","Prix → S03","Travail → S08"],a:0,w:"Le mot-clé est « contrats » : coûts de recherche, de négociation et de contrôle (S10)."},
  {id:'x10',s:'Offres',q:"Sollio : « suivre les économies de coûts ». Quelle séance ?",o:["S04 coûts (moyen, marginal) et profit","S07 Nash","S02 IHH"],a:0,w:"Économies de coûts = baisse du CT ou du coût moyen (S04)."}
 ];
 
@@ -649,7 +739,8 @@ function answer(q,ok,btn,box,ans){
   const r=st.sess[q.s]||(st.sess[q.s]={ok:0,bad:0}); ok?r.ok++:r.bad++;
   save();
   fig.classList.toggle('happy',ok);
-  const msg=(ok?"Exact. ":"Pas tout à fait. ")+q.w;
+  const BRAVO=["Exact, bien joué !","Oui ! Tu progresses.","Parfait, tu l’as.","Exact. Tu vois que tu sais ?"];
+  const msg=(ok?BRAVO[Math.floor(Math.random()*BRAVO.length)]+" ":"Pas grave, c’est comme ça qu’on apprend. ")+q.w;
   add(msg.replace(/</g,'&lt;'), ok?'good':'bad');
   animate(msg); speak(msg);
   const go=TABS[q.s];
