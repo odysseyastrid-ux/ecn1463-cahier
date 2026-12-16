@@ -202,11 +202,15 @@ window.ecnCheer=cheer;
 <div class="tabs"><div class="in">
   <button data-tab="exam">Examen</button>
   <button data-tab="eclair">⚡ Éclair</button>
+  <button data-tab="s02">S02 Marché</button>
   <button data-tab="s03">S03 Prix</button>
   <button data-tab="s07">S07 Marché</button>
   <button data-tab="s09">S09 Stratégie</button>
   <button data-tab="s04">S04 Coûts</button>
   <button data-tab="s05">S05 CP</button>
+  <button data-tab="s08">S08 Travail</button>
+  <button data-tab="s10">S10 Gouvernance</button>
+  <button data-tab="s11">S11 Mondialisation</button>
   <button data-tab="quiz">Quiz</button>
   <button data-tab="film">🎬 Film</button>
 </div></div>
@@ -401,6 +405,41 @@ document.getElementById('offres').innerHTML=top.map(card).join('')+`<details><su
     <line x1="50" y1="100" x2="320" y2="100" stroke="var(--demand)" stroke-width="2" stroke-dasharray="5 5"/>
   </svg>
   <div class="check"><input type="checkbox" data-k="s05a"><span>Je connais les seuils de rentabilité et fermeture</span></div>
+</div>
+
+<div class="tab" id="tab-s02">
+  <div class="sheet warn"><span class="eyebrow">Séance 02 · livre ch. 1</span><p style="margin:.3em 0 0">Le marché : offre, demande, équilibre et concentration.</p></div>
+  <div class="formula">IHH = somme des (parts de marché)²</div>
+  <div class="sheet"><strong>IHH élevé</strong> = offre concentrée, marché peu concurrentiel. IHH bas = beaucoup de concurrence.</div>
+  <div class="sheet key"><strong>Concurrence pure et parfaite, 5 conditions :</strong><br>1. Atomicité : beaucoup d’acteurs, aucun pouvoir<br>2. Fluidité : entrée et sortie libres<br>3. Homogénéité : produits identiques<br>4. Transparence : information parfaite<br>5. Mobilité parfaite des facteurs</div>
+  <div class="sheet"><strong>Loi de la demande :</strong> prix et quantité vont en sens inverse, la courbe descend.</div>
+  <div class="check"><input type="checkbox" data-k="s02a"><span>Je sais calculer l’IHH et citer les 5 conditions</span></div>
+</div>
+
+<div class="tab" id="tab-s08">
+  <div class="sheet warn"><span class="eyebrow">Séance 08 · livre ch. 6</span><p style="margin:.3em 0 0">Le marché des facteurs de production, surtout le travail.</p></div>
+  <div class="sheet"><strong>Demande de travail = demande dérivée :</strong> l’entreprise embauche parce que ses clients achètent ses produits.</div>
+  <div class="sheet"><strong>Offre de travail :</strong> elle ne part pas de zéro. Sous un certain revenu (salaire de réserve), on ne cherche pas d’emploi.</div>
+  <div class="sheet key"><strong>Hausse du salaire, 2 effets :</strong><br>• Substitution : le loisir coûte plus cher → je travaille plus<br>• Revenu : je suis plus riche → je prends plus de loisir<br>Effet total : ambigu.</div>
+  <div class="sheet"><strong>Salaire minimum au-dessus de l’équilibre, plus les cotisations :</strong> le travail coûte plus cher, la demande de travail baisse, le chômage monte.</div>
+  <div class="check"><input type="checkbox" data-k="s08a"><span>Je sais expliquer les 2 effets d’une hausse de salaire</span></div>
+</div>
+
+<div class="tab" id="tab-s10">
+  <div class="sheet warn"><span class="eyebrow">Séance 10 · livre ch. 3, partie 4</span><p style="margin:.3em 0 0">Gouvernance : faire soi-même ou passer par le marché.</p></div>
+  <div class="sheet"><strong>Coûts de transaction :</strong> chercher, négocier, rédiger et contrôler les contrats. Les salaires n’en font pas partie.</div>
+  <div class="sheet key"><strong>Williamson, 4 facteurs :</strong> spécificité des actifs, fréquence, incertitude, durée. Coûts de transaction élevés → on internalise.</div>
+  <div class="sheet"><strong>3 mécanismes de contrôle :</strong><br>• Marché : prix, primes, commissions, prix de transfert<br>• Hiérarchie : règles, procédures, budgets<br>• Clan : valeurs, confiance, normes informelles</div>
+  <div class="sheet"><strong>Les autres théories :</strong> droits de propriété (la propriété privée discipline les gestionnaires), mandats (coûts de complexité élevés → externaliser), ressource (dépend des compétences de la firme).</div>
+  <div class="check"><input type="checkbox" data-k="s10a"><span>Je connais les 4 facteurs de Williamson et les 3 mécanismes</span></div>
+</div>
+
+<div class="tab" id="tab-s11">
+  <div class="sheet warn"><span class="eyebrow">Séance 11 · diapos de la séance</span><p style="margin:.3em 0 0">Mondialisation et intégration régionale.</p></div>
+  <div class="sheet key"><strong>Les 5 degrés d’intégration :</strong><br>1. Zone de libre-échange<br>2. Union douanière (+ tarif extérieur commun)<br>3. Marché commun (+ les facteurs circulent)<br>4. Union économique et monétaire<br>5. Union politique</div>
+  <div class="sheet"><strong>Règles d’origine :</strong> elles disent quand un produit est « originaire » de la zone et profite des droits réduits.</div>
+  <div class="sheet"><strong>Exemples :</strong> ACEUM (Canada, États-Unis, Mexique) et AECG (Canada, Union européenne). L’intégration régionale est une étape de la mondialisation.</div>
+  <div class="check"><input type="checkbox" data-k="s11a"><span>Je cite les 5 degrés dans l’ordre</span></div>
 </div>
 
 <div class="tab" id="tab-quiz">
