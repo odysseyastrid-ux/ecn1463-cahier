@@ -79,6 +79,50 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 .assistant-input button{padding:9px 14px;background:var(--demand);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer}
 .quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
 .quick button{font-size:.8rem;padding:6px 10px;border-radius:999px;background:var(--sheet);border:1.5px solid var(--ink);cursor:pointer}
+/* ---------- Professeur animé ---------- */
+.prof-wrap{position:fixed;bottom:10px;right:10px;z-index:100;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
+.prof-wrap>*{pointer-events:auto}
+.prof-fig{width:112px;height:auto;cursor:pointer;filter:drop-shadow(3px 3px 0 var(--shadow));transition:transform .2s}
+.prof-fig:hover{transform:translateY(-3px)}
+.prof-fig .head{transform-box:view-box;transform-origin:60px 58px;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg) translateY(1px)}}
+.prof-fig .lid{transform-box:fill-box;transform-origin:center top;transform:scaleY(0);animation:blink 4.6s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleY(0)}94%{transform:scaleY(1)}}
+.prof-fig .mouth{transform-box:fill-box;transform-origin:center}
+.prof-fig.talking .mouth{animation:talk .18s infinite alternate}
+@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+.prof-fig .arm-r{transform-box:view-box;transform-origin:84px 92px;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.prof-fig.pointing .arm-r{transform:rotate(-118deg)}
+.prof-fig.happy .brow{transform:translateY(-2px)}
+.prof-fig .brow{transition:transform .2s}
+.prof-badge{position:absolute;top:2px;right:6px;background:var(--bad);color:#fff;border-radius:99px;font:700 .75rem/1 var(--mono);padding:5px 7px;display:none}
+.prof-badge.on{display:block;animation:pulse 1.2s infinite}
+.prof-bubble{max-width:250px;background:var(--sheet);border:2px solid var(--ink);border-radius:16px 16px 4px 16px;box-shadow:4px 4px 0 var(--shadow);padding:10px 12px;font-size:.92rem;margin-bottom:70px;display:none;cursor:pointer;animation:fadeIn .3s ease}
+.prof-bubble.on{display:block}
+.prof-panel{position:fixed;bottom:150px;right:10px;width:380px;max-width:94vw;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--shadow);display:none;flex-direction:column;max-height:min(560px,70vh);z-index:101}
+.prof-panel.open{display:flex}
+.prof-head{padding:10px 14px;border-bottom:2px solid var(--grid);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prof-head b{font-family:var(--display)}
+.prof-head small{display:block;font:600 .7rem/1.3 var(--mono);color:var(--muted)}
+.prof-head .ic{background:none;border:1.5px solid var(--ink);border-radius:8px;cursor:pointer;font-size:.8rem;padding:4px 7px;color:var(--ink)}
+.prof-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.pm{padding:9px 13px;border-radius:14px;max-width:90%;animation:fadeIn .3s ease;font-size:.95rem}
+.pm.bot{background:var(--demand-soft);align-self:flex-start}
+.pm.user{background:var(--ok-soft);align-self:flex-end}
+.pm.good{background:var(--ok-soft);border:2px solid var(--ok)}
+.pm.bad{background:var(--bad-soft);border:2px solid var(--bad)}
+.pm .tag{font:600 .68rem/1 var(--mono);color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.qopt{display:block;width:100%;text-align:left;margin:5px 0 0;padding:8px 11px;border:2px solid var(--ink);border-radius:10px;background:var(--sheet);color:var(--ink);cursor:pointer;font:inherit;font-size:.9rem}
+.qopt:disabled{cursor:default;opacity:.75}
+.qopt.right{background:var(--ok-soft);border-color:var(--ok);opacity:1}
+.qopt.wrong{background:var(--bad-soft);border-color:var(--bad);opacity:1}
+.prof-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.prof-chips button{font-size:.8rem;padding:6px 10px;border-radius:999px;background:var(--sheet);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.prof-in{display:flex;padding:8px;border-top:2px solid var(--grid);gap:6px}
+.prof-in input{flex:1;padding:9px 12px;border:2px solid var(--ink);border-radius:10px;font:inherit;background:var(--sheet);color:var(--ink)}
+.prof-in button{padding:9px 14px;background:var(--demand);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.prof-fig .head,.prof-fig .lid,.prof-fig.talking .mouth,.prof-badge.on{animation:none}}
+@media (max-width:520px){.prof-fig{width:88px}.prof-panel{bottom:120px}.prof-bubble{margin-bottom:56px;max-width:200px}}
 </style>
 </head>
 <body>
@@ -137,7 +181,7 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
     <summary>Exemple Rona</summary>
     <div class="body">
       <p><strong>Tâche :</strong> Optimiser les prix.</p>
-      <p><strong>Séances :</strong> S03 (ε-prix) + S07 (discrimination, RM < P).</p>
+      <p><strong>Séances :</strong> S03 (ε-prix) + S07 (discrimination, Rm < P).</p>
       <div class="formula">ε = (ΔQ/Q) / (ΔP/P)</div>
       <p><strong>Pour toi :</strong> Pouvoir d’achat bas → le prix est critique. Un prix « premium » peut tuer la demande.</p>
       <div class="check"><input type="checkbox" data-k="exam2"><span>Lien Rona → S03 + S07 compris</span></div>
@@ -166,18 +210,18 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 
 <div class="tab" id="tab-s07">
   <div class="sheet warn"><span class="eyebrow">Priorité examen</span><p style="margin:.3em 0 0">Structures de marché. Utile pour Rona (discrimination) et Molson.</p></div>
-  <div class="sheet key">Monopole : RM < P. Discrimination possible si pouvoir de marché + séparation + élasticités différentes.</div>
+  <div class="sheet key">Monopole : RM = P (c’est la demande) mais Rm < P. Discrimination possible si pouvoir de marché + séparation + élasticités différentes.</div>
   <svg class="fig" viewBox="0 0 400 220">
     <line x1="50" y1="180" x2="320" y2="60" stroke="var(--demand)" stroke-width="3"/>
     <line x1="50" y1="180" x2="320" y2="100" stroke="var(--supply)" stroke-width="2" stroke-dasharray="5 4"/>
     <text x="330" y="70">D</text>
-    <text x="330" y="110">RM</text>
+    <text x="330" y="110">Rm</text>
   </svg>
   <div class="formula">Optimum monopole : Rm = Cm, puis P lu sur la demande</div>
-  <div class="check"><input type="checkbox" data-k="s07a"><span>Je comprends RM < P et la discrimination</span></div>
+  <div class="check"><input type="checkbox" data-k="s07a"><span>Je comprends Rm < P = RM et la discrimination</span></div>
   <details><summary>Exercice</summary><div class="body">
     <p>En monopole on a toujours :</p>
-    <button class="opt" data-a="true">RM < P</button>
+    <button class="opt" data-a="true">Rm < P (et RM = P)</button>
     <button class="opt">P = Cm</button>
     <div class="why">Baisser le prix pour vendre une unité de plus réduit aussi le prix des unités précédentes.</div>
   </div></details>
@@ -223,27 +267,90 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 
 <footer>Cahier pour Astrid · Examen 16 décembre 2026 à 19h</footer>
 
-<div class="assistant">
-  <div class="assistant-panel" id="panel">
-    <div class="assistant-header">
-      Professeur Astrid
-      <button onclick="document.getElementById('panel').classList.remove('open')" style="background:none;border:none;font-size:1.2rem;cursor:pointer">×</button>
-    </div>
-    <div class="assistant-messages" id="messages">
-      <div class="msg bot">Salut. Pour l’examen de ce soir, on se concentre sur Dynamite (S03 + S09) et Rona (S03 + S07). Tu veux commencer par l’examen ou par une formule ?</div>
-    </div>
-    <div class="quick" id="quick">
-      <button data-q="Par où commencer pour l'examen">Examen</button>
-      <button data-q="Montre-moi l'élasticité">Élasticité</button>
-      <button data-q="Comment retenir avec mon TDAH">Retenir</button>
-      <button data-q="Porter et mon pain haricots">Porter</button>
-    </div>
-    <div class="assistant-input">
-      <input id="msg-input" placeholder="Dis-moi..." />
-      <button id="send">OK</button>
+<div class="prof-panel" id="prof-panel" role="dialog" aria-label="Professeur">
+  <div class="prof-head">
+    <div><b>Prof. Ngono</b><small id="prof-count">Examen à 19 h</small></div>
+    <div style="display:flex;gap:5px">
+      <button class="ic" id="prof-notif" title="Recevoir mes messages quand je quitte l’écran">🔔 Rappels</button>
+      <button class="ic" id="prof-voice" title="Le prof lit ses messages à voix haute">🔈 Voix</button>
+      <button class="ic" id="prof-close" aria-label="Fermer">×</button>
     </div>
   </div>
-  <button class="assistant-btn" id="open-assistant">👨‍🏫</button>
+  <div class="prof-msgs" id="prof-msgs"></div>
+  <div class="prof-chips">
+    <button data-c="question">Pose-moi une question</button>
+    <button data-c="faibles">Mes points faibles</button>
+    <button data-c="examen">Par où commencer ?</button>
+    <button data-c="pause">Je fais une pause</button>
+  </div>
+  <div class="prof-in">
+    <input id="prof-input" placeholder="Écris au prof…" autocomplete="off">
+    <button id="prof-send">OK</button>
+  </div>
+</div>
+
+<div class="prof-wrap">
+  <div class="prof-bubble" id="prof-bubble"></div>
+  <div style="position:relative">
+    <span class="prof-badge" id="prof-badge">1</span>
+    <svg class="prof-fig" id="prof-fig" viewBox="0 0 120 160" role="img" aria-label="Ouvrir le professeur">
+      <defs>
+        <pattern id="wax" width="14" height="14" patternUnits="userSpaceOnUse">
+          <rect width="14" height="14" fill="#2447f5"/>
+          <circle cx="7" cy="7" r="4.2" fill="#ff7a1a"/>
+          <circle cx="7" cy="7" r="1.8" fill="#fff1a8"/>
+          <path d="M0 0L3 3M14 0L11 3M0 14L3 11M14 14L11 11" stroke="#fff1a8" stroke-width="1.4"/>
+        </pattern>
+      </defs>
+      <ellipse cx="60" cy="155" rx="34" ry="4" fill="#000" opacity=".18"/>
+      <!-- jambes de la combi -->
+      <path d="M41 118 L39 152 L56 152 L59 124 L62 124 L64 152 L81 152 L79 118 Z" fill="url(#wax)" stroke="#101b34" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="37" y="149" width="20" height="6" rx="3" fill="#101b34"/>
+      <rect x="63" y="149" width="20" height="6" rx="3" fill="#101b34"/>
+      <!-- bras gauche + cahier -->
+      <path d="M38 86 Q28 104 34 118" fill="none" stroke="url(#wax)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M38 86 Q28 104 34 118" fill="none" stroke="#101b34" stroke-width="12" stroke-linecap="round" opacity=".0"/>
+      <circle cx="34" cy="119" r="5" fill="#6b3f22"/>
+      <rect x="22" y="108" width="20" height="16" rx="2" fill="#fff" stroke="#101b34" stroke-width="2" transform="rotate(-12 32 116)"/>
+      <path d="M26 114h12M26 118h9" stroke="#2447f5" stroke-width="1.5" transform="rotate(-12 32 116)"/>
+      <!-- buste de la combi -->
+      <path d="M40 82 Q60 74 80 82 L82 120 Q60 126 38 120 Z" fill="url(#wax)" stroke="#101b34" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M52 79 L60 92 L68 79" fill="#ff7a1a" stroke="#101b34" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="38" y="106" width="44" height="6" fill="#101b34"/>
+      <rect x="56" y="105" width="8" height="8" rx="1.5" fill="#fff1a8" stroke="#101b34" stroke-width="1.5"/>
+      <!-- bras droit qui pointe, avec la craie -->
+      <g class="arm-r">
+        <path d="M82 88 Q92 104 86 118" fill="none" stroke="#101b34" stroke-width="12" stroke-linecap="round"/>
+        <path d="M82 88 Q92 104 86 118" fill="none" stroke="url(#wax)" stroke-width="8.5" stroke-linecap="round"/>
+        <circle cx="86" cy="120" r="5" fill="#6b3f22"/>
+        <rect x="84" y="122" width="4" height="11" rx="1.5" fill="#fff" stroke="#101b34" stroke-width="1"/>
+      </g>
+      <!-- tête -->
+      <g class="head">
+        <rect x="54" y="66" width="12" height="12" fill="#6b3f22"/>
+        <ellipse cx="60" cy="48" rx="21" ry="24" fill="#7a4a2a" stroke="#101b34" stroke-width="2"/>
+        <ellipse cx="39" cy="50" rx="3.5" ry="5" fill="#6b3f22" stroke="#101b34" stroke-width="1.5"/>
+        <ellipse cx="81" cy="50" rx="3.5" ry="5" fill="#6b3f22" stroke="#101b34" stroke-width="1.5"/>
+        <!-- cheveux courts frisés -->
+        <path d="M39 42 Q38 22 60 21 Q82 22 81 42 Q76 32 60 31 Q44 32 39 42 Z" fill="#1b1410" stroke="#101b34" stroke-width="1.5"/>
+        <g fill="#1b1410"><circle cx="44" cy="28" r="5"/><circle cx="52" cy="24" r="5.5"/><circle cx="61" cy="22.5" r="6"/><circle cx="70" cy="24" r="5.5"/><circle cx="77" cy="29" r="5"/></g>
+        <!-- sourcils -->
+        <path class="brow" d="M46 40 Q51 37 55 40 M65 40 Q69 37 74 40" stroke="#1b1410" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <!-- yeux + paupières -->
+        <circle cx="51" cy="47" r="2.6" fill="#101b34"/><circle cx="69" cy="47" r="2.6" fill="#101b34"/>
+        <circle cx="52" cy="46" r=".9" fill="#fff"/><circle cx="70" cy="46" r=".9" fill="#fff"/>
+        <rect class="lid" x="46" y="42" width="10" height="9" fill="#7a4a2a"/>
+        <rect class="lid" x="64" y="42" width="10" height="9" fill="#7a4a2a"/>
+        <!-- lunettes -->
+        <rect x="44.5" y="41" width="13" height="11" rx="4" fill="none" stroke="#101b34" stroke-width="2"/>
+        <rect x="62.5" y="41" width="13" height="11" rx="4" fill="none" stroke="#101b34" stroke-width="2"/>
+        <path d="M57.5 46 h5" stroke="#101b34" stroke-width="2"/>
+        <!-- nez + bouche -->
+        <path d="M60 50 Q57 56 61 57" fill="none" stroke="#4d2c16" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse class="mouth" cx="60" cy="63" rx="5.5" ry="2.4" fill="#5a1f1f" stroke="#101b34" stroke-width="1.4"/>
+      </g>
+    </svg>
+  </div>
 </div>
 
 <script>
@@ -302,7 +409,7 @@ document.querySelectorAll('.opt').forEach(btn => {
 
 const questions = [
   {q:"Formule de l'élasticité-prix ?", opts:["ε = ΔQ/ΔP","ε = (%ΔQ)/(%ΔP)","ε = P/Q"], a:1},
-  {q:"En monopole :", opts:["P = Cm","RM < P","RM = P"], a:1},
+  {q:"En monopole :", opts:["P = Cm","Rm < P et RM = P","RM < P"], a:1},
   {q:"Pente contrainte budgétaire ?", opts:["Px/Py","−Px/Py","Py/Px"], a:1},
   {q:"Profit =", opts:["RT + CT","RT − CT","P × Q"], a:1},
   {q:"Pour Dynamite, séances principales ?", opts:["S03 + S09","S05 + S08","S04 + S11"], a:0}
@@ -325,55 +432,276 @@ function render() {
   });
 }
 
-const panel = document.getElementById('panel');
-const messages = document.getElementById('messages');
-const input = document.getElementById('msg-input');
-document.getElementById('open-assistant').onclick = () => panel.classList.toggle('open');
+</script>
+<script>
+/* ---------- Prof. Ngono : professeur-agent ---------- */
+(() => {
+const NOM = 'Louis';
+const EXAM_H = 19;
+const fig = document.getElementById('prof-fig');
+const panelP = document.getElementById('prof-panel');
+const msgs = document.getElementById('prof-msgs');
+const bubble = document.getElementById('prof-bubble');
+const badge = document.getElementById('prof-badge');
+const inp = document.getElementById('prof-input');
+const TABS = {S03:'s03', S07:'s07', S09:'s09', S04:'s04', S05:'s05'};
 
-function addMsg(text, who = 'bot') {
-  const div = document.createElement('div');
-  div.className = 'msg ' + who;
-  div.textContent = text;
-  messages.appendChild(div);
-  messages.scrollTop = messages.scrollHeight;
+/* Banque de questions : S03, S07, S09 d'abord, puis le mapping des offres */
+const Q = [
+ {id:'e1',s:'S03',q:"Rona baisse le prix d’une perceuse de 10 % et les ventes montent de 25 %. ε = ?",o:["−2,5 : demande élastique","−0,4 : demande inélastique","+2,5 : bien de luxe"],a:0,w:"ε = %ΔQ / %ΔP = 25 / (−10) = −2,5. |ε| > 1, donc élastique : les clients réagissent fort au prix. Comme ton pain haricots quand le pouvoir d’achat est bas."},
+ {id:'e2',s:'S03',q:"|ε| = 0,6. Si on augmente un peu le prix, la recette totale…",o:["monte","baisse","ne bouge pas"],a:0,w:"Inélastique (|ε| < 1) : la quantité baisse moins que le prix monte, donc RT = P × Q monte."},
+ {id:'e3',s:'S03',q:"Budget DALOVAAS : pain haricots 500 FCFA (axe x), soda 300 FCFA (axe y). Pente de la droite ?",o:["−500/300 ≈ −1,67","−300/500 = −0,6","+1,67"],a:0,w:"Pente = −Px/Py = −500/300. Le signe moins est le piège classique."},
+ {id:'e4',s:'S03',q:"Le prix du pain haricots baisse. La droite de budget…",o:["pivote (elle s’ouvre côté pain)","se déplace parallèlement","ne bouge pas"],a:0,w:"Un prix change → la droite pivote. Un revenu change → elle se déplace parallèlement."},
+ {id:'e5',s:'S03',q:"Ton revenu passe de 5 000 à 7 000 FCFA, les prix ne changent pas. La droite…",o:["se déplace parallèlement vers l’extérieur","pivote","devient plus pentue"],a:0,w:"Revenu ↑ = déplacement parallèle. La pente (−Px/Py) reste la même."},
+ {id:'m1',s:'S07',q:"En monopole, qu’est-ce qui est vrai ?",o:["RM = P et Rm < P","Rm = P","RM < P"],a:0,w:"RM (recette moyenne) = P : c’est la demande. Rm (marginale) < P, car baisser le prix pour vendre une unité de plus baisse aussi le prix des autres."},
+ {id:'m2',s:'S07',q:"Le monopole choisit sa quantité là où…",o:["Rm = Cm, puis il lit P sur la demande","P = Cm","RM = CM"],a:0,w:"Règle d’or : Rm = Cm. Ensuite on monte jusqu’à la courbe de demande pour lire le prix, plus haut que Cm."},
+ {id:'m3',s:'S07',q:"DALOVAAS fait un prix étudiant l’après-midi. C’est de la discrimination de…",o:["3e degré (par groupe)","1er degré (chaque client paie son max)","2e degré (selon la quantité)"],a:0,w:"Groupe identifiable = 3e degré. Quantité (ex. 3 pains pour 1 200) = 2e degré. Chaque client son prix max = 1er degré."},
+ {id:'m4',s:'S07',q:"Pour discriminer par les prix, il faut :",o:["pouvoir de marché + marchés séparés + élasticités différentes","beaucoup de concurrents","un produit homogène"],a:0,w:"Sans pouvoir de marché, pas de choix du prix. Sans séparation, les clients revendent (arbitrage)."},
+ {id:'m5',s:'S07',q:"Équilibre de Nash :",o:["personne n’a intérêt à changer seul de stratégie","le meilleur résultat pour tous","quand une entreprise domine"],a:0,w:"Nash ≠ optimal pour tous. Le dilemme du prisonnier : DALOVAAS et son rival baissent tous les deux leurs prix et gagnent moins."},
+ {id:'m6',s:'S07',q:"Oligopole =",o:["peu d’entreprises interdépendantes","une seule entreprise","beaucoup de petits vendeurs"],a:0,w:"Peu d’acteurs qui se surveillent : chacun réagit aux prix de l’autre."},
+ {id:'p1',s:'S09',q:"Lequel n’est PAS une des 5 forces de Porter ?",o:["Le gouvernement","Les produits de substitution","Le pouvoir des fournisseurs"],a:0,w:"Les 5 : rivalité, nouveaux entrants, substituts, clients, fournisseurs. Le gouvernement n’en fait pas partie."},
+ {id:'p2',s:'S09',q:"N’importe qui peut ouvrir un stand de pain haricots demain. Quelle force est forte ?",o:["Menace des nouveaux entrants","Pouvoir des fournisseurs","Produits de substitution"],a:0,w:"Peu de barrières à l’entrée = menace des entrants forte. Ton arme : la différenciation (service, marque, mouvement)."},
+ {id:'p3',s:'S09',q:"Le beignet-haricot, le pain-omelette ou le riz du midi sont pour ton pain haricots des…",o:["produits de substitution","nouveaux entrants","fournisseurs"],a:0,w:"Un substitut répond au même besoin (manger vite et pas cher) avec un autre produit."},
+ {id:'p4',s:'S09',q:"Dans la chaîne de valeur, l’achat et le transport des haricots, c’est…",o:["une activité principale (logistique entrante)","une activité de soutien","hors chaîne de valeur"],a:0,w:"Principales : logistique entrante, production, logistique sortante, marketing-vente, service. Soutien : RH, technologie, approvisionnement, infrastructure."},
+ {id:'x1',s:'Offres',q:"Offre Dynamite : « analyser les insights clients pour choisir les produits à mettre en avant ». Quelles séances ?",o:["S03 (demande, ε) + S09 (Porter, différenciation)","S05 + S08","S10 + S11"],a:0,w:"Comprendre ce que les clients veulent = demande (S03). Se démarquer = stratégie (S09)."},
+ {id:'x2',s:'Offres',q:"Offre Rona : « ajuster les prix selon les régions et les clients ». Quelles séances ?",o:["S03 (élasticité) + S07 (discrimination)","S04 + S05","S09 + S11"],a:0,w:"Savoir qui réagit au prix (ε, S03) puis fixer des prix différents (discrimination, S07)."},
+ {id:'x3',s:'Offres',q:"Offre Sollio : « gérer les contrats avec les fournisseurs ». Quelles séances ?",o:["S09 (chaîne de valeur) + S10 (coûts de transaction)","S03 + S07","S02 + S05"],a:0,w:"Contrats, négociation, contrôle = coûts de transaction (S10). Place dans l’entreprise = chaîne de valeur (S09)."},
+ {id:'x4',s:'Offres',q:"Pour la 3e partie de l’examen : quelle tâche le cours ne couvre PAS bien ?",o:["Construire des tableaux de bord Power BI","Analyser la sensibilité au prix","Évaluer la concurrence"],a:0,w:"Un outil logiciel = connaissance insuffisante. Dis-le, puis propose comment la combler (formation, certification)."}
+];
+
+/* Mémoire locale */
+const KEY='ecn-prof';
+const st = Object.assign({asked:{},sess:{},voice:false,last:0,awayMsgs:0}, JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+
+/* Compte à rebours */
+function left(){
+  const now=new Date(), ex=new Date(now); ex.setHours(EXAM_H,0,0,0);
+  const m=Math.round((ex-now)/60000);
+  if(m<=0) return "C’est l’heure de l’examen";
+  return "Examen dans "+Math.floor(m/60)+" h "+String(m%60).padStart(2,'0');
+}
+function tick(){document.getElementById('prof-count').textContent=left()+" · 19 h";}
+tick(); setInterval(tick,30000);
+
+/* Animation */
+let talkT;
+function animate(text, point){
+  fig.classList.add('talking'); if(point) fig.classList.add('pointing');
+  clearTimeout(talkT);
+  talkT=setTimeout(()=>fig.classList.remove('talking','pointing'), Math.min(4200, 400+text.length*38));
+}
+function speak(text){
+  if(!st.voice || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/[ε×−]/g,m=>({'ε':'epsilon','×':'fois','−':'moins'}[m])));
+  u.lang='fr-FR'; u.rate=1.05; speechSynthesis.speak(u);
+}
+const isOpen=()=>panelP.classList.contains('open');
+function nudge(text){
+  bubble.textContent=text; bubble.classList.add('on');
+  badge.classList.add('on');
+}
+function open(){panelP.classList.add('open'); bubble.classList.remove('on'); badge.classList.remove('on'); inp.focus({preventScroll:true});}
+function close(){panelP.classList.remove('open');}
+
+function add(html, cls='bot', tag){
+  const d=document.createElement('div'); d.className='pm '+cls;
+  d.innerHTML=(tag?'<span class="tag">'+tag+'</span>':'')+html;
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; return d;
+}
+function say(text, {point=false, bubbleOnly=false}={}){
+  if(!bubbleOnly) add(text.replace(/</g,'&lt;'));
+  animate(text, point); speak(text);
+  if(!isOpen()) nudge(text.length>120? text.slice(0,117)+'…' : text);
 }
 
-function reply(text) {
-  const t = text.toLowerCase();
-  if (t.includes('commencer') || t.includes('examen') || t.includes('par où')) {
-    show('exam');
-    return "On commence par l’onglet Examen. Choisis Dynamite (S03 + S09) et Rona (S03 + S07). Lis les exemples, regarde les formules, coche. Un seul petit bloc à la fois. Quand c’est clair, reviens.";
+/* Choix de la prochaine question : séance la plus faible d'abord */
+function weakest(){
+  let best=null, worst=-1;
+  for(const s of ['S03','S07','S09','Offres']){
+    const r=st.sess[s]||{ok:0,bad:0};
+    const score=(r.bad+1)/(r.ok+r.bad+2);
+    if(score>worst){worst=score;best=s;}
   }
-  if (t.includes('elasticité') || t.includes('élasticité') || t.includes('prix')) {
-    show('s03');
-    return "S03 ouverte. Formule : ε = (%ΔQ) / (%ΔP). Regarde le graphique de la contrainte. Pour ton pain haricots, un pouvoir d’achat bas rend la demande souvent élastique. Fais l’exercice et coche.";
-  }
-  if (t.includes('porter') || t.includes('stratégie') || t.includes('haricots')) {
-    show('s09');
-    return "S09 ouverte. Porter + différenciation par le service = ton plan. Visualise comment transformer le pain haricots en mouvement urbain. Coche quand c’est ancré.";
-  }
-  if (t.includes('retenir') || t.includes('tdah') || t.includes('mémoire') || t.includes('apprendre')) {
-    return "Tu retiens par reconnaissance visuelle et lien personnel. Regarde le graphique, lis l’exemple DALOVAAS ou pain haricots, fais le petit exercice, coche. Ne force pas. Petit morceau, puis pause.";
-  }
-  if (t.includes('monopole') || t.includes('discrimination')) {
-    show('s07');
-    return "S07 ouverte. Graphique demande + RM. Formule : optimum quand Rm = Cm, puis P sur la demande. Discrimination utile pour Rona.";
-  }
-  return "Dis « examen », « élasticité », « Porter » ou « comment retenir ». Je t’emmène directement sur ce qui sert pour ce soir.";
+  return best;
 }
-
-function send() {
-  const text = input.value.trim();
-  if (!text) return;
-  addMsg(text, 'user');
-  input.value = '';
-  setTimeout(() => addMsg(reply(text)), 350);
+function pick(sess){
+  sess = sess || weakest();
+  const pool=Q.filter(q=>q.s===sess);
+  const notMastered=pool.filter(q=>!(st.asked[q.id]&&st.asked[q.id].ok>0));
+  const list=(notMastered.length?notMastered:pool);
+  return list[Math.floor(Math.random()*list.length)] || Q[0];
 }
-document.getElementById('send').onclick = send;
-input.onkeydown = e => { if (e.key === 'Enter') send(); };
-document.querySelectorAll('.quick button').forEach(b => {
-  b.onclick = () => { input.value = b.dataset.q; send(); };
+function shuffle(q){
+  const idx=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);
+  return {opts:idx.map(i=>q.o[i]), ans:idx.indexOf(q.a)};
+}
+let current=null;
+function ask(sess){
+  const q=pick(sess); current=q;
+  const {opts,ans}=shuffle(q);
+  animate(q.q,true); speak(q.q);
+  const d=add('<strong>'+q.q+'</strong>','bot',q.s==='Offres'?'Examen · offres':q.s);
+  opts.forEach((t,i)=>{
+    const b=document.createElement('button'); b.className='qopt'; b.textContent=t;
+    b.onclick=()=>answer(q,i===ans,b,d,ans);
+    d.appendChild(b);
+  });
+  if(!isOpen()) nudge("Question "+(q.s==='Offres'?'examen':q.s)+" pour toi, "+NOM+". Clique sur moi.");
+}
+function answer(q,ok,btn,box,ans){
+  box.querySelectorAll('.qopt').forEach((b,i)=>{b.disabled=true; if(i===ans) b.classList.add('right');});
+  if(!ok) btn.classList.add('wrong');
+  const a=st.asked[q.id]||(st.asked[q.id]={ok:0,bad:0}); ok?a.ok++:a.bad++;
+  const r=st.sess[q.s]||(st.sess[q.s]={ok:0,bad:0}); ok?r.ok++:r.bad++;
+  save();
+  fig.classList.toggle('happy',ok);
+  const msg=(ok?"Exact. ":"Pas tout à fait. ")+q.w;
+  add(msg.replace(/</g,'&lt;'), ok?'good':'bad');
+  animate(msg); speak(msg);
+  const go=TABS[q.s];
+  const nav=add('','bot');
+  const nb=document.createElement('button'); nb.className='qopt'; nb.textContent='Question suivante';
+  nb.onclick=()=>{nav.remove(); ask();};
+  nav.appendChild(nb);
+  if(!ok && go){
+    const gb=document.createElement('button'); gb.className='qopt'; gb.textContent='Ouvre-moi l’onglet '+q.s;
+    gb.onclick=()=>{show(go); say("Onglet "+q.s+" ouvert. Regarde le graphique et l’exemple, puis reviens me voir.",{point:true});};
+    nav.appendChild(gb);
+  }
+}
+function faibles(){
+  const rows=['S03','S07','S09','Offres'].map(s=>{const r=st.sess[s]||{ok:0,bad:0};const n=r.ok+r.bad;return {s,n,ok:r.ok,bad:r.bad};});
+  const tried=rows.filter(r=>r.n);
+  if(!tried.length){say("Je ne te connais pas encore assez, "+NOM+". Réponds à 3 questions et je te dirai où tu bloques.");return;}
+  const txt=rows.map(r=>r.s+" : "+(r.n? r.ok+"/"+r.n+" justes":"pas encore testé")).join(" · ");
+  const w=weakest();
+  say(txt+". Ton point faible : "+w+". On le travaille maintenant ?");
+  ask(w);
+}
+function plan(){
+  show('exam');
+  say("Plan simple, "+NOM+" : 1) onglet Examen, choisis Dynamite et Rona. 2) S03 pour l’élasticité. 3) S07 pour le monopole. 4) S09 pour Porter. Je te teste après chaque onglet.",{point:true});
+}
+function handle(text){
+  const t=text.toLowerCase();
+  if(/question|teste|quiz|interro/.test(t)) return ask();
+  if(/faible|bloque|nul|difficile/.test(t)) return faibles();
+  if(/commenc|examen|par où|plan/.test(t)) return plan();
+  if(/pause|fatigu|repos/.test(t)){st.pauseUntil=Date.now()+10*60000;save();return say("Bonne idée. 10 minutes : bouge, bois de l’eau. Je t’écris quand c’est fini.");}
+  if(/élastic|elastic|prix|budget|pente/.test(t)){show('s03');say("S03 ouverte. ε = %ΔQ / %ΔP. Si |ε| > 1, les clients fuient quand le prix monte. Pense au pain haricots en fin de mois.",{point:true});return ask('S03');}
+  if(/monopol|discrimin|nash|oligopol/.test(t)){show('s07');say("S07 ouverte. Retiens : RM = P, Rm < P, et le monopole choisit Rm = Cm.",{point:true});return ask('S07');}
+  if(/porter|stratég|strateg|chaîne|chaine|haricot|dalovaas/.test(t)){show('s09');say("S09 ouverte. 5 forces + chaîne de valeur. Applique-les à ton pain haricots, c’est ton meilleur exemple.",{point:true});return ask('S09');}
+  if(/offre|rona|dynamite|sollio|molson|tâche|tache/.test(t)) return ask('Offres');
+  if(/retenir|tdah|mémoire|memoire/.test(t)) return say("Tu retiens en voyant. Regarde un graphique 30 secondes, réponds à une question, coche. Un seul bloc à la fois.");
+  say("Dis « question », « points faibles », « élasticité », « monopole », « Porter » ou « pause ». Je t’emmène au bon endroit.");
+}
+function send(){const t=inp.value.trim(); if(!t) return; add(t.replace(/</g,'&lt;'),'user'); inp.value=''; setTimeout(()=>handle(t),300);}
+document.getElementById('prof-send').onclick=send;
+inp.addEventListener('keydown',e=>{if(e.key==='Enter') send();});
+document.querySelectorAll('.prof-chips button').forEach(b=>b.onclick=()=>{
+  const c=b.dataset.c; add(b.textContent,'user');
+  ({question:()=>ask(),faibles,examen:plan,pause:()=>handle('pause')})[c]();
 });
+fig.addEventListener('click',()=>isOpen()?close():open());
+bubble.addEventListener('click',open);
+document.getElementById('prof-close').onclick=close;
+
+/* Voix */
+const vb=document.getElementById('prof-voice');
+const paintVoice=()=>vb.textContent=st.voice?'🔊 Voix':'🔈 Voix';
+paintVoice();
+vb.onclick=()=>{st.voice=!st.voice;save();paintVoice(); if(st.voice) speak("D’accord, je te parle à voix haute.");};
+
+/* Rappels hors de l'écran (notifications du navigateur) */
+const nb=document.getElementById('prof-notif');
+const canNotif='Notification' in window;
+function paintNotif(){
+  if(!canNotif){nb.style.display='none';return;}
+  nb.textContent=Notification.permission==='granted'?'🔔 Rappels actifs':'🔔 Rappels';
+}
+paintNotif();
+nb.onclick=async()=>{
+  if(!canNotif) return;
+  const p=await Notification.requestPermission(); paintNotif();
+  say(p==='granted'
+    ? "Parfait. Si tu quittes cet onglet, je t’écris toutes les 5 à 10 minutes. Garde le navigateur ouvert."
+    : "Les notifications sont bloquées. Je t’attendrai ici avec une question quand tu reviens.");
+};
+function notify(text){
+  if(canNotif && Notification.permission==='granted'){
+    try{const n=new Notification('Prof. Ngono',{body:text,tag:'ecn-prof',renotify:true}); n.onclick=()=>{window.focus();n.close();};}catch(e){}
+  }
+  document.title='(1) Prof. Ngono t’attend';
+}
+const AWAY=[
+  ()=>"Tu es partie depuis 5 min. Une question "+weakest()+" t’attend. "+left()+".",
+  ()=>NOM+", 2 minutes pour une question sur "+weakest()+" ? Reviens, je t’attends.",
+  ()=>left()+". Un petit bloc maintenant vaut mieux que tout ce soir. Je t’ai préparé une question."
+];
+let awayAt=0, awayTimer=null, awayN=0;
+const ORIG_TITLE=document.title;
+function scheduleAway(){
+  clearTimeout(awayTimer);
+  if(awayN>=AWAY.length) return;
+  const delay=awayN===0?5*60000:10*60000;
+  awayTimer=setTimeout(()=>{
+    if(!document.hidden) return;
+    if(st.pauseUntil && Date.now()<st.pauseUntil) {scheduleAway();return;}
+    notify(AWAY[awayN]()); awayN++; scheduleAway();
+  }, delay);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){awayAt=Date.now(); awayN=0; scheduleAway();}
+  else{
+    clearTimeout(awayTimer); document.title=ORIG_TITLE;
+    const min=Math.round((Date.now()-awayAt)/60000);
+    if(awayAt && min>=2){
+      open();
+      say("Re-bonjour "+NOM+" ! Tu étais partie "+min+" min. "+left()+". Une question rapide pour te remettre dedans :");
+      ask();
+    }
+    awayAt=0;
+  }
+});
+
+/* Fin de pause */
+setInterval(()=>{
+  if(st.pauseUntil && Date.now()>=st.pauseUntil){
+    st.pauseUntil=0; save();
+    if(document.hidden) notify("La pause de 10 minutes est finie, "+NOM+". On reprend ?");
+    say("La pause est finie. On reprend avec une question ?"); ask();
+  }
+},20000);
+
+/* Inactivité sur la page : le prof relance */
+let lastAct=Date.now();
+['click','keydown','scroll','touchstart'].forEach(e=>addEventListener(e,()=>lastAct=Date.now(),{passive:true}));
+setInterval(()=>{
+  if(document.hidden || (st.pauseUntil&&Date.now()<st.pauseUntil)) return;
+  if(Date.now()-lastAct>150000){lastAct=Date.now(); say("Toujours là, "+NOM+" ? Je te pose une question pour garder le rythme."); ask();}
+},15000);
+
+/* Le prof commente quand tu changes d'onglet */
+const TIP={
+  exam:"Onglet Examen. Choisis 2 offres et relie chaque tâche à une séance. Les pièges sont dans S03, S07 et S09.",
+  s03:"S03 : regarde la droite de budget. Prix qui change = pivot. Revenu qui change = déplacement parallèle.",
+  s07:"S07 : attention au piège. RM = P, mais Rm < P. Et le monopole choisit Rm = Cm.",
+  s09:"S09 : 5 forces de Porter. Fais-les avec ton pain haricots, tu les retiendras.",
+  s04:"S04 : profit économique = RT − CT, coûts d’opportunité compris.",
+  s05:"S05 : en concurrence parfaite, P = RM = Rm = Cm.",
+  quiz:"Quiz : réponds vite, sans réfléchir trop longtemps. Je note tes erreurs."
+};
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  const t=TIP[b.dataset.tab]; if(t) say(t,{point:true, bubbleOnly:!isOpen()});
+}));
+
+/* Accueil */
+const h=new Date().getHours();
+add((h<12?"Bonjour ":"Salut ")+NOM+", je suis Prof. Ngono. "+left()+". Je te pose des questions sur S03, S07 et S09, je note où tu bloques, et je t’écris si tu quittes l’écran (active 🔔 Rappels).");
+setTimeout(()=>{say("On commence par une question ?",{point:true}); ask();},1800);
+})();
 </script>
 </body>
 </html>
