@@ -60,8 +60,25 @@ button.opt{display:block;width:100%;text-align:left;margin:6px 0;font-weight:400
 button.opt.right{background:var(--ok-soft);border-color:var(--ok)}
 button.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
 .why{margin-top:8px;padding:10px 14px;border-radius:10px;background:var(--hl);display:none}
-svg.fig{width:100%;height:auto;display:block;background:var(--sheet);border:2px solid var(--ink);border-radius:12px}
+svg.fig{width:100%;height:auto;display:block;background:var(--sheet);border:2px solid var(--ink);border-radius:12px;margin:12px 0}
+.formula{font-family:var(--mono);background:var(--hl);padding:8px 12px;border-radius:8px;display:inline-block;margin:6px 0}
 footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--mono)}
+.assistant{position:fixed;bottom:20px;right:20px;z-index:100}
+.assistant-btn{width:64px;height:64px;border-radius:50%;background:var(--demand);color:#fff;border:none;font-size:1.8rem;cursor:pointer;box-shadow:4px 4px 0 var(--shadow);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.assistant-panel{position:absolute;bottom:76px;right:0;width:370px;max-width:92vw;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--shadow);display:none;flex-direction:column;max-height:540px}
+.assistant-panel.open{display:flex}
+.assistant-header{padding:12px 16px;border-bottom:2px solid var(--grid);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.assistant-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 14px;border-radius:14px;max-width:88%;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.bot{background:var(--demand-soft);align-self:flex-start}
+.msg.user{background:var(--ok-soft);align-self:flex-end}
+.assistant-input{display:flex;padding:8px;border-top:2px solid var(--grid);gap:6px}
+.assistant-input input{flex:1;padding:9px 12px;border:2px solid var(--ink);border-radius:10px;font:inherit}
+.assistant-input button{padding:9px 14px;background:var(--demand);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+.quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+.quick button{font-size:.8rem;padding:6px 10px;border-radius:999px;background:var(--sheet);border:1.5px solid var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -70,7 +87,7 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
   <button class="theme-btn" id="theme-toggle">Clair</button>
   <span class="eyebrow">ECN1463 · Pour Astrid · Examen 19h</span>
   <h1 style="margin-top:8px">Cahier de révision interactif</h1>
-  <p style="color:var(--muted);max-width:42ch">Adapté à ta façon d’apprendre. Exemples DALOVAAS et pain haricots. Exercice des offres d’emploi inclus.</p>
+  <p style="color:var(--muted);max-width:42ch">Focalisé sur l’examen de ce soir. Graphiques, formules et exemples DALOVAAS / pain haricots.</p>
   <div class="sheet flat" style="margin-top:12px">
     <div class="bar"><i id="prog"></i></div>
     <span id="progtxt" class="eyebrow">0 sur 0 compris</span>
@@ -79,15 +96,11 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 
 <div class="tabs"><div class="in">
   <button data-tab="exam">Examen</button>
-  <button data-tab="s02">S02</button>
-  <button data-tab="s03">S03</button>
-  <button data-tab="s04">S04</button>
-  <button data-tab="s05">S05</button>
-  <button data-tab="s07">S07</button>
-  <button data-tab="s08">S08</button>
-  <button data-tab="s09">S09</button>
-  <button data-tab="s10">S10</button>
-  <button data-tab="s11">S11</button>
+  <button data-tab="s03">S03 Prix</button>
+  <button data-tab="s07">S07 Marché</button>
+  <button data-tab="s09">S09 Stratégie</button>
+  <button data-tab="s04">S04 Coûts</button>
+  <button data-tab="s05">S05 CP</button>
   <button data-tab="quiz">Quiz</button>
 </div></div>
 
@@ -95,55 +108,55 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
 
 <div class="tab" id="tab-exam">
   <div class="sheet warn">
-    <span class="eyebrow">L’exercice d’aujourd’hui</span>
-    <p style="margin:.3em 0 0">Choisis <strong>2 offres</strong>. Pour chaque tâche, indique quel chapitre/séance peut contribuer. Puis note les tâches où tu sens que tes connaissances sont insuffisantes.</p>
+    <span class="eyebrow">Priorité examen ce soir</span>
+    <p style="margin:.3em 0 0">Choisis 2 offres. Les plus utiles pour toi : <strong>Dynamite</strong> (S03 + S09) et <strong>Rona</strong> (S03 + S07).</p>
   </div>
   <div class="grid">
-    <div class="sheet"><h3>Rona – Pricing analyst</h3>Analyse de prix, élasticité, optimisation. → Séances 03, 05, 07</div>
-    <div class="sheet"><h3>Groupe Dynamite – Customer insights</h3>Études clients, demande, segmentation. → Séances 03, 09</div>
-    <div class="sheet"><h3>Sollio – Supply chain</h3>Chaîne de valeur, coûts, facteurs. → Séances 04, 08, 09</div>
-    <div class="sheet"><h3>Molson Coors – Financial analyst</h3>Profit, coûts, structures de marché. → Séances 04, 05, 07</div>
+    <div class="sheet"><h3>Rona – Pricing</h3>Élasticité-prix, discrimination. Formule : ε = %ΔQ / %ΔP</div>
+    <div class="sheet"><h3>Dynamite – Insights</h3>Demande + Porter. Lien direct avec ton pain haricots.</div>
+    <div class="sheet"><h3>Sollio – Supply chain</h3>Chaîne de valeur, coûts de transaction.</div>
+    <div class="sheet"><h3>Molson Coors – Finance</h3>Profit = RT − CT, structures de marché.</div>
   </div>
-  <details>
-    <summary>Exemple de réponse (Dynamite)</summary>
+  <details open>
+    <summary>Plan recommandé (45 min)</summary>
     <div class="body">
-      <p><strong>Tâche :</strong> Analyser les insights clients et les tendances de marché.</p>
-      <p><strong>Chapitre :</strong> Séance 03 (demande, élasticité) + Séance 09 (Porter, groupes stratégiques).</p>
-      <p><strong>Lien avec toi :</strong> C’est exactement ce que tu veux faire avec le pain haricots : comprendre pourquoi les gens l’achètent (ou pas), et comment le transformer en mouvement urbain.</p>
-      <div class="check"><input type="checkbox" data-k="exam1"><span>J’ai compris comment lier une tâche à une séance</span></div>
+      <p>1. Lis les 2 exemples ci-dessous<br>2. Va sur S03 (formule élasticité + graphique)<br>3. Va sur S09 (Porter)<br>4. Coche les cases</p>
+      <div class="check"><input type="checkbox" data-k="exam-plan"><span>J’ai un plan clair pour l’examen</span></div>
     </div>
   </details>
   <details>
-    <summary>Exemple de réponse (Rona)</summary>
+    <summary>Exemple Dynamite</summary>
+    <div class="body">
+      <p><strong>Tâche :</strong> Analyser insights clients.</p>
+      <p><strong>Séances :</strong> S03 (demande, ε) + S09 (Porter, différenciation).</p>
+      <p><strong>Pour toi :</strong> Comprendre pourquoi les gens achètent (ou pas) le pain haricots et comment le transformer en mouvement.</p>
+      <div class="check"><input type="checkbox" data-k="exam1"><span>Lien Dynamite → S03 + S09 compris</span></div>
+    </div>
+  </details>
+  <details>
+    <summary>Exemple Rona</summary>
     <div class="body">
       <p><strong>Tâche :</strong> Optimiser les prix.</p>
-      <p><strong>Chapitre :</strong> Séance 03 (élasticité-prix) + Séance 07 (discrimination et pouvoir de marché).</p>
-      <p><strong>Lien avec toi :</strong> Au Cameroun, avec un pouvoir d’achat bas, le prix est critique. Si tu rends le pain haricots « premium » sans adapter le prix, il devient un luxe.</p>
-      <div class="check"><input type="checkbox" data-k="exam2"><span>J’ai compris le lien prix / élasticité / pouvoir d’achat</span></div>
+      <p><strong>Séances :</strong> S03 (ε-prix) + S07 (discrimination, RM < P).</p>
+      <div class="formula">ε = (ΔQ/Q) / (ΔP/P)</div>
+      <p><strong>Pour toi :</strong> Pouvoir d’achat bas → le prix est critique. Un prix « premium » peut tuer la demande.</p>
+      <div class="check"><input type="checkbox" data-k="exam2"><span>Lien Rona → S03 + S07 compris</span></div>
     </div>
   </details>
-</div>
-
-<div class="tab" id="tab-s02">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Le marché alloue les ressources. L’équilibre est à l’intersection offre-demande. L’IHH mesure la concentration.</p></div>
-  <div class="sheet key">5 conditions concurrence parfaite : atomicité, homogénéité, libre entrée/sortie, transparence, mobilité des facteurs.<br>Exemple : les vendeurs de pain haricots dans les rues de Douala → proche de la concurrence parfaite.</div>
-  <div class="check"><input type="checkbox" data-k="s02a"><span>Je sais calculer un IHH</span></div>
-  <div class="check"><input type="checkbox" data-k="s02b"><span>Je connais les 5 conditions</span></div>
-  <details><summary>Exercice IHH</summary><div class="body">
-    <p>Firmes : 50 %, 30 %, 20 %. IHH = ?</p>
-    <button class="opt" data-a="true">3800</button>
-    <button class="opt">2500</button>
-    <button class="opt">100</button>
-    <div class="why">50² + 30² + 20² = 2500 + 900 + 400 = 3800</div>
-  </div></details>
 </div>
 
 <div class="tab" id="tab-s03">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Contrainte budgétaire : tous les paniers accessibles. Pente = −(Px/Py).</p></div>
-  <div class="sheet key">Exemple DALOVAAS : avec 5 000 FCFA, pain haricots à 500 et soda à 300. La pente montre combien de sodas tu dois abandonner pour un pain de plus.</div>
-  <svg class="fig" viewBox="0 0 400 180"><line x1="40" y1="150" x2="340" y2="40" stroke="var(--demand)" stroke-width="3"/><text x="20" y="160">Autres biens</text><text x="300" y="30">Pain haricots</text></svg>
-  <div class="check"><input type="checkbox" data-k="s03a"><span>Je comprends la pente de la contrainte</span></div>
-  <details><summary>Exercice pente</summary><div class="body">
+  <div class="sheet warn"><span class="eyebrow">Priorité examen</span><p style="margin:.3em 0 0">Contrainte budgétaire et élasticité. Essentiel pour Rona et Dynamite.</p></div>
+  <div class="sheet key">Pente = −(Px / Py)<br>Exemple DALOVAAS : 5000 FCFA, pain 500, soda 300.</div>
+  <svg class="fig" viewBox="0 0 400 200">
+    <line x1="40" y1="170" x2="360" y2="40" stroke="var(--demand)" stroke-width="3"/>
+    <text x="30" y="180">Autres biens</text>
+    <text x="300" y="30">Pain haricots</text>
+  </svg>
+  <div class="formula">ε = (ΔQ / Q) ÷ (ΔP / P)</div>
+  <p>Si |ε| > 1 → élastique (prix sensible). Si |ε| < 1 → inélastique.</p>
+  <div class="check"><input type="checkbox" data-k="s03a"><span>Je comprends la pente et l’élasticité</span></div>
+  <details><summary>Exercice</summary><div class="body">
     <p>Px = 5, Py = 2. Pente = ?</p>
     <button class="opt" data-a="true">−2,5</button>
     <button class="opt">−0,4</button>
@@ -151,72 +164,87 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font:.78rem var(--
   </div></details>
 </div>
 
-<div class="tab" id="tab-s04">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Profit = RT − CT. Maximisation quand Rm = Cm.</p></div>
-  <div class="sheet key">Exemple : DALOVAAS RT 100 000 − CT 85 000 = profit économique 15 000. N’oublie pas les coûts d’opportunité (ton temps).</div>
-  <div class="check"><input type="checkbox" data-k="s04a"><span>Je distingue profit économique et comptable</span></div>
-  <details><summary>Exercice</summary><div class="body">
-    <p>RT 120 000, CT 95 000. Profit = ?</p>
-    <button class="opt" data-a="true">25 000</button>
-    <button class="opt">15 000</button>
-    <div class="why">120 000 − 95 000 = 25 000</div>
-  </div></details>
-</div>
-
-<div class="tab" id="tab-s05">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">En concurrence parfaite : P = RM = Rm = Cm. Long terme : profit économique nul.</p></div>
-  <div class="sheet key">Vendeur de pain haricots : il produit tant que le prix couvre son coût marginal. Si trop de vendeurs arrivent, le prix baisse jusqu’au profit nul.</div>
-  <div class="check"><input type="checkbox" data-k="s05a"><span>Je connais les seuils de rentabilité et de fermeture</span></div>
-</div>
-
 <div class="tab" id="tab-s07">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Monopole : RM < P. Oligopole : Nash. Discrimination possible si pouvoir de marché + séparation.</p></div>
-  <div class="sheet key">Si tu es le seul à faire un vrai « système » de pain haricots avec bon service, tu as un pouvoir de marché temporaire. Tu peux alors discriminer (prix étudiant, prix heure creuse).</div>
-  <div class="check"><input type="checkbox" data-k="s07a"><span>Je comprends pourquoi RM < P en monopole</span></div>
+  <div class="sheet warn"><span class="eyebrow">Priorité examen</span><p style="margin:.3em 0 0">Structures de marché. Utile pour Rona (discrimination) et Molson.</p></div>
+  <div class="sheet key">Monopole : RM < P. Discrimination possible si pouvoir de marché + séparation + élasticités différentes.</div>
+  <svg class="fig" viewBox="0 0 400 220">
+    <line x1="50" y1="180" x2="320" y2="60" stroke="var(--demand)" stroke-width="3"/>
+    <line x1="50" y1="180" x2="320" y2="100" stroke="var(--supply)" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="330" y="70">D</text>
+    <text x="330" y="110">RM</text>
+  </svg>
+  <div class="formula">Optimum monopole : Rm = Cm, puis P lu sur la demande</div>
+  <div class="check"><input type="checkbox" data-k="s07a"><span>Je comprends RM < P et la discrimination</span></div>
   <details><summary>Exercice</summary><div class="body">
     <p>En monopole on a toujours :</p>
     <button class="opt" data-a="true">RM < P</button>
     <button class="opt">P = Cm</button>
-    <div class="why">Baisser le prix pour vendre une unité de plus réduit aussi le prix des unités déjà vendues.</div>
+    <div class="why">Baisser le prix pour vendre une unité de plus réduit aussi le prix des unités précédentes.</div>
   </div></details>
 </div>
 
-<div class="tab" id="tab-s08">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Salaire minimum au-dessus de l’équilibre → surplus d’offre → chômage.</p></div>
-  <div class="sheet key">Si tu fixes un salaire trop élevé pour tes employés DALOVAAS au Cameroun, tu embauches moins de monde.</div>
-  <div class="check"><input type="checkbox" data-k="s08a"><span>Je comprends l’effet d’un salaire minimum</span></div>
-</div>
-
 <div class="tab" id="tab-s09">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Porter, groupes stratégiques, chaîne de valeur. Stratégie : coûts bas, différenciation ou niche.</p></div>
-  <div class="sheet key">Pour révolutionner le pain haricots : tu peux différencier par le service et le storytelling (mouvement urbain), ou viser une niche (étudiants, bureaux).</div>
-  <div class="check"><input type="checkbox" data-k="s09a"><span>Je connais les 5 forces de Porter</span></div>
+  <div class="sheet warn"><span class="eyebrow">Priorité examen</span><p style="margin:.3em 0 0">Porter et stratégie. Parfait pour Dynamite et ton projet pain haricots.</p></div>
+  <div class="sheet key">5 forces + différenciation par le service et le storytelling = ton avantage.</div>
+  <div class="grid">
+    <div class="sheet"><h3>5 forces</h3>Rivalité, entrants, substituts, clients, fournisseurs</div>
+    <div class="sheet"><h3>Différenciation</h3>Service + mouvement urbain autour du pain haricots</div>
+  </div>
+  <div class="check"><input type="checkbox" data-k="s09a"><span>Je peux appliquer Porter à mon projet</span></div>
 </div>
 
-<div class="tab" id="tab-s10">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Coûts de transaction, problème d’agence, frontières de la firme.</p></div>
-  <div class="sheet key">Tu peux « faire » le pain toi-même, « faire faire » à des débrouillards, ou « co-faire » avec des partenaires. Chaque choix a des coûts de transaction différents.</div>
-  <div class="check"><input type="checkbox" data-k="s10a"><span>Je comprends le problème d’agence</span></div>
+<div class="tab" id="tab-s04">
+  <div class="sheet warn"><span class="eyebrow">Utile</span><p style="margin:.3em 0 0">Profit et coûts. Pour Molson et compréhension générale.</p></div>
+  <div class="formula">Profit = RT − CT</div>
+  <div class="sheet key">Exemple DALOVAAS : RT 100 000 − CT 85 000 = 15 000</div>
+  <div class="check"><input type="checkbox" data-k="s04a"><span>Je distingue profit économique et comptable</span></div>
 </div>
 
-<div class="tab" id="tab-s11">
-  <div class="sheet warn"><span class="eyebrow">En 30 secondes</span><p style="margin:.3em 0 0">Libre-échange et avantages comparatifs. Gains à long terme, coûts d’ajustement à court terme.</p></div>
-  <div class="sheet key">Importer de la farine moins chère peut baisser ton coût de production de pain haricots, mais ça peut aussi faire mal aux producteurs locaux à court terme.</div>
-  <div class="check"><input type="checkbox" data-k="s11a"><span>Je comprends les avantages comparatifs</span></div>
+<div class="tab" id="tab-s05">
+  <div class="sheet warn"><span class="eyebrow">Utile</span><p style="margin:.3em 0 0">Concurrence parfaite. Seuils et règle Rm = Cm.</p></div>
+  <div class="formula">En CP : P = RM = Rm = Cm</div>
+  <svg class="fig" viewBox="0 0 400 200">
+    <line x1="50" y1="160" x2="320" y2="50" stroke="var(--supply)" stroke-width="3"/>
+    <line x1="50" y1="100" x2="320" y2="100" stroke="var(--demand)" stroke-width="2" stroke-dasharray="5 5"/>
+  </svg>
+  <div class="check"><input type="checkbox" data-k="s05a"><span>Je connais les seuils de rentabilité et fermeture</span></div>
 </div>
 
 <div class="tab" id="tab-quiz">
   <div class="sheet">
-    <span class="eyebrow">Quiz</span>
-    <h2>Teste-toi</h2>
+    <span class="eyebrow">Quiz examen</span>
+    <h2>Teste les points clés</h2>
     <div id="quiz-area"></div>
-    <button class="primary" id="start-quiz" style="margin-top:10px">Commencer le quiz</button>
+    <button class="primary" id="start-quiz" style="margin-top:10px">Commencer</button>
   </div>
 </div>
 
 </main>
 
-<footer>Cahier pour Astrid · Examen microéconomie 16 décembre 2026 à 19h</footer>
+<footer>Cahier pour Astrid · Examen 16 décembre 2026 à 19h</footer>
+
+<div class="assistant">
+  <div class="assistant-panel" id="panel">
+    <div class="assistant-header">
+      Professeur Astrid
+      <button onclick="document.getElementById('panel').classList.remove('open')" style="background:none;border:none;font-size:1.2rem;cursor:pointer">×</button>
+    </div>
+    <div class="assistant-messages" id="messages">
+      <div class="msg bot">Salut. Pour l’examen de ce soir, on se concentre sur Dynamite (S03 + S09) et Rona (S03 + S07). Tu veux commencer par l’examen ou par une formule ?</div>
+    </div>
+    <div class="quick" id="quick">
+      <button data-q="Par où commencer pour l'examen">Examen</button>
+      <button data-q="Montre-moi l'élasticité">Élasticité</button>
+      <button data-q="Comment retenir avec mon TDAH">Retenir</button>
+      <button data-q="Porter et mon pain haricots">Porter</button>
+    </div>
+    <div class="assistant-input">
+      <input id="msg-input" placeholder="Dis-moi..." />
+      <button id="send">OK</button>
+    </div>
+  </div>
+  <button class="assistant-btn" id="open-assistant">👨‍🏫</button>
+</div>
 
 <script>
 const themeBtn = document.getElementById('theme-toggle');
@@ -273,11 +301,11 @@ document.querySelectorAll('.opt').forEach(btn => {
 });
 
 const questions = [
-  {q:"Que mesure l'IHH ?", opts:["Concentration","Profit","Coût moyen"], a:0},
+  {q:"Formule de l'élasticité-prix ?", opts:["ε = ΔQ/ΔP","ε = (%ΔQ)/(%ΔP)","ε = P/Q"], a:1},
+  {q:"En monopole :", opts:["P = Cm","RM < P","RM = P"], a:1},
   {q:"Pente contrainte budgétaire ?", opts:["Px/Py","−Px/Py","Py/Px"], a:1},
   {q:"Profit =", opts:["RT + CT","RT − CT","P × Q"], a:1},
-  {q:"En monopole :", opts:["P = Cm","RM < P","RM = P"], a:1},
-  {q:"Salaire min > équilibre crée :", opts:["Chômage","Pénurie de travail","Équilibre"], a:0}
+  {q:"Pour Dynamite, séances principales ?", opts:["S03 + S09","S05 + S08","S04 + S11"], a:0}
 ];
 let qi = 0, sc = 0;
 document.getElementById('start-quiz').onclick = () => { qi = 0; sc = 0; render(); };
@@ -296,6 +324,56 @@ function render() {
     setTimeout(() => { qi++; render(); }, 500);
   });
 }
+
+const panel = document.getElementById('panel');
+const messages = document.getElementById('messages');
+const input = document.getElementById('msg-input');
+document.getElementById('open-assistant').onclick = () => panel.classList.toggle('open');
+
+function addMsg(text, who = 'bot') {
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.textContent = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function reply(text) {
+  const t = text.toLowerCase();
+  if (t.includes('commencer') || t.includes('examen') || t.includes('par où')) {
+    show('exam');
+    return "On commence par l’onglet Examen. Choisis Dynamite (S03 + S09) et Rona (S03 + S07). Lis les exemples, regarde les formules, coche. Un seul petit bloc à la fois. Quand c’est clair, reviens.";
+  }
+  if (t.includes('elasticité') || t.includes('élasticité') || t.includes('prix')) {
+    show('s03');
+    return "S03 ouverte. Formule : ε = (%ΔQ) / (%ΔP). Regarde le graphique de la contrainte. Pour ton pain haricots, un pouvoir d’achat bas rend la demande souvent élastique. Fais l’exercice et coche.";
+  }
+  if (t.includes('porter') || t.includes('stratégie') || t.includes('haricots')) {
+    show('s09');
+    return "S09 ouverte. Porter + différenciation par le service = ton plan. Visualise comment transformer le pain haricots en mouvement urbain. Coche quand c’est ancré.";
+  }
+  if (t.includes('retenir') || t.includes('tdah') || t.includes('mémoire') || t.includes('apprendre')) {
+    return "Tu retiens par reconnaissance visuelle et lien personnel. Regarde le graphique, lis l’exemple DALOVAAS ou pain haricots, fais le petit exercice, coche. Ne force pas. Petit morceau, puis pause.";
+  }
+  if (t.includes('monopole') || t.includes('discrimination')) {
+    show('s07');
+    return "S07 ouverte. Graphique demande + RM. Formule : optimum quand Rm = Cm, puis P sur la demande. Discrimination utile pour Rona.";
+  }
+  return "Dis « examen », « élasticité », « Porter » ou « comment retenir ». Je t’emmène directement sur ce qui sert pour ce soir.";
+}
+
+function send() {
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  input.value = '';
+  setTimeout(() => addMsg(reply(text)), 350);
+}
+document.getElementById('send').onclick = send;
+input.onkeydown = e => { if (e.key === 'Enter') send(); };
+document.querySelectorAll('.quick button').forEach(b => {
+  b.onclick = () => { input.value = b.dataset.q; send(); };
+});
 </script>
 </body>
 </html>
