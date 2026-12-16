@@ -201,6 +201,7 @@ window.ecnCheer=cheer;
 </script>
 <div class="tabs"><div class="in">
   <button data-tab="exam">Examen</button>
+  <button data-tab="eclair">⚡ Éclair</button>
   <button data-tab="s03">S03 Prix</button>
   <button data-tab="s07">S07 Marché</button>
   <button data-tab="s09">S09 Stratégie</button>
@@ -415,7 +416,7 @@ document.getElementById('offres').innerHTML=top.map(card).join('')+`<details><su
 <style>
 #tab-film .fl-stage{background:var(--sheet);border:2px solid var(--ink);border-radius:12px;box-shadow:5px 5px 0 var(--shadow);overflow:hidden}
 #tab-film svg{display:block;width:100%;height:auto}
-#tab-film .fl-t{fill:var(--ink);font:600 15px var(--body)}
+#tab-film .fl-t{fill:var(--ink);font:600 15px var(--body);paint-order:stroke;stroke:var(--sheet);stroke-width:5px;stroke-linejoin:round}
 #tab-film .fl-s{fill:var(--muted);font:600 12px var(--mono)}
 #tab-film .fl-big{fill:var(--ink);font:800 22px var(--display)}
 #tab-film .fl-ax{stroke:var(--ink);stroke-width:2.5;fill:none}
@@ -494,6 +495,41 @@ document.getElementById('offres').innerHTML=top.map(card).join('')+`<details><su
       <button id="fl-voice">🔇 Narration</button>
     </div>
   </div>
+</div>
+<!-- ===== Examen éclair : bloc ajouté, ne modifie rien d'autre ===== -->
+<style>
+#tab-eclair .ec-bar{display:flex;gap:3px;margin:8px 0 2px}
+#tab-eclair .ec-bar i{flex:1;height:10px;border:2px solid var(--ink);border-radius:4px;background:var(--sheet)}
+#tab-eclair .ec-bar i.ok{background:var(--ok)} #tab-eclair .ec-bar i.ko{background:var(--bad)} #tab-eclair .ec-bar i.now{background:var(--hl)}
+#tab-eclair .ec-card{background:var(--sheet);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--shadow);padding:22px 20px;margin:14px 0;min-height:260px;animation:ec-in .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes ec-in{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+#tab-eclair .ec-tag{display:inline-block;font:700 .8rem/1 var(--mono);padding:6px 10px;border-radius:999px;border:2px solid var(--ink)}
+#tab-eclair .ec-tag.rona{background:var(--demand-soft)} #tab-eclair .ec-tag.sollio{background:var(--ok-soft)} #tab-eclair .ec-tag.cours{background:var(--supply-soft)}
+#tab-eclair .ec-task{font:800 clamp(1.25rem,3.4vw,1.7rem)/1.25 var(--display);margin:14px 0 6px}
+#tab-eclair .ec-ask{color:var(--muted);font-weight:700;margin:0 0 12px}
+#tab-eclair .ec-opts{display:grid;gap:10px}
+#tab-eclair .ec-opts button{text-align:left;padding:14px 16px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font:700 1.05rem var(--body);cursor:pointer}
+#tab-eclair .ec-opts button:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--shadow)}
+#tab-eclair .ec-opts button.ok{background:var(--ok-soft);border-color:var(--ok)}
+#tab-eclair .ec-opts button.ko{background:var(--bad-soft);border-color:var(--bad);animation:ec-shake .35s}
+#tab-eclair .ec-opts button:disabled{cursor:default}
+@keyframes ec-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#tab-eclair .ec-fb{margin-top:14px;padding:12px 14px;border-radius:10px;border:2px solid var(--ink);animation:ec-in .3s}
+#tab-eclair .ec-fb.ok{background:var(--ok-soft)} #tab-eclair .ec-fb.ko{background:var(--bad-soft)}
+#tab-eclair .ec-write{display:block;margin-top:6px;font:600 .95rem/1.4 var(--mono);color:var(--ink)}
+#tab-eclair .ec-next{margin-top:14px;padding:12px 20px;border:3px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--paper);font:800 1.05rem var(--body);cursor:pointer}
+#tab-eclair .ec-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#tab-eclair .ec-pop{display:inline-block;animation:ec-pop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes ec-pop{from{transform:scale(.3)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#tab-eclair *{animation:none!important}}
+</style>
+<div class="tab" id="tab-eclair">
+  <div class="sheet key">
+    <div class="ec-top"><div><span class="eyebrow">Examen éclair · tes 2 offres</span><h2>Une carte, une réponse</h2></div><strong id="ec-count">Carte 1 sur 20</strong></div>
+    <div class="ec-bar" id="ec-bar"></div>
+    <span class="eyebrow" id="ec-score">0 bonne réponse</span>
+  </div>
+  <div id="ec-zone"></div>
 </div>
 </main>
 
@@ -659,9 +695,11 @@ function render() {
   area.innerHTML = `<p><strong>${qi+1}/${questions.length}. ${q.q}</strong></p>` +
     q.opts.map((o,i) => `<button class="opt" data-i="${i}">${o}</button>`).join('');
   area.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (area.dataset.lock === '1') return; area.dataset.lock = '1';
     if (+b.dataset.i === q.a) sc++;
     b.classList.add(+b.dataset.i === q.a ? 'right' : 'wrong');
-    setTimeout(() => { qi++; render(); }, 500);
+    area.querySelectorAll('.opt').forEach(x => { if (+x.dataset.i === q.a) x.classList.add('right'); });
+    setTimeout(() => { area.dataset.lock = '0'; qi++; render(); }, +b.dataset.i === q.a ? 500 : 1400);
   });
 }
 
@@ -1029,11 +1067,11 @@ const EP=[
  svg:()=>axes('Quantité','Coûts et prix')+
   `<path class="fl-d fl-draw" d="M120,100 Q300,330 560,90"/>`+T(565,95,'CM','fl-t','start',1)+
   `<path class="fl-o fl-draw" ${d(.5)} d="M120,170 Q260,360 520,140"/>`+T(525,145,'CVM','fl-t','start',1.4)+
-  `<path class="fl-k fl-draw" ${d(1)} d="M250,319 L400,89"/>`+T(405,92,'Cm','fl-t','start',2)+
-  `<path class="fl-g fl-draw" ${d(2.4)} d="M80,160 L600,160"/>`+T(596,152,'P > CM : profit','fl-t','end',2.6)+
+  `<path class="fl-k fl-draw" ${d(1)} d="M262,300 L400,89"/>`+T(405,92,'Cm','fl-t','start',2)+
+  `<path class="fl-g fl-draw" ${d(2.4)} d="M80,160 L600,160"/>`+T(596,180,'P > CM : profit','fl-t','end',2.6)+
   `<path class="fl-o fl-draw" ${d(3.8)} d="M80,235 L600,235" style="stroke:var(--supply);animation-delay:3.8s"/>`+T(596,228,'CVM < P < CM : perte, je reste ouverte','fl-t','end',4)+
   `<path class="fl-r fl-draw" ${d(5.2)} d="M80,285 L600,285"/>`+T(596,278,'P < min CVM : je ferme','fl-t','end',5.4)+
-  `<g transform="translate(470,10)">${stand(0,30,.8)}<rect x="-32" y="0" width="64" height="58" class="fl-boxr fl-shut" style="animation-delay:5.8s"/></g>`,
+  `<g transform="translate(470,10)">${stand(0,30,.8)}<g class="fl-shut" style="animation-delay:5.8s"><rect x="-32" y="0" width="64" height="58" class="fl-boxr"/><text x="0" y="34" text-anchor="middle" class="fl-s">FERMÉ</text></g></g>`,
  lines:['Le prix est donné par le marché : P = RM = Rm. Tu produis là où P = Cm.','Seuil de rentabilité : le minimum du coût moyen (CM).','Seuil de fermeture : le minimum du coût variable moyen (CVM), à court terme.'],
  q:'Le prix tombe sous le minimum du CVM. À court terme, tu…',o:['fermes','restes ouverte'],a:0,
  w:'Sous le min CVM, tu ne paies même pas tes coûts variables : mieux vaut fermer.'},
@@ -1135,5 +1173,63 @@ window.addEventListener('beforeunload',clear);
 })();
 </script>
 <!-- ===== fin du film ===== -->
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+if(!$('tab-eclair')) return;
+const C=[
+ {e:'rona',t:'Concevoir des modèles de prix pour optimiser les revenus',q:'Quelles séances ?',o:['S03 et S07','S10 et S11','S08'],a:0,k:'S03 élasticité et recette totale, S07 discrimination par les prix.',w:'Modèles de prix → S03 : si |ε| > 1, baisser le prix monte la recette totale.'},
+ {e:'rona',t:'Optimiser les prix selon la demande et les coûts',q:'Quelle règle du cours ?',o:['Rm = Cm','P = CM','IHH > 2500'],a:0,k:'S05 et S07 : on produit là où Rm = Cm. S04 donne le coût marginal.',w:'Optimiser les prix → S07 règle Rm = Cm, avec le Cm de S04.'},
+ {e:'rona',t:'Suivre les prix de la concurrence',q:'Le marché de Rona, c’est…',o:['un oligopole','la concurrence parfaite','un monopole'],a:0,k:'Quelques grandes chaînes de rénovation se surveillent : oligopole, S07.',w:'Prix de la concurrence → S07 oligopole : chaque prix dépend des rivaux.'},
+ {e:'rona',t:'Suivre l’inflation et les tendances des consommateurs',q:'Quelle séance ?',o:['S03','S10','S11'],a:0,k:'S03 contrainte budgétaire : l’inflation réduit le pouvoir d’achat.',w:'Inflation → S03 contrainte budgétaire et prix relatif.'},
+ {e:'rona',t:'Analyser les ventes, les coûts et les achats',q:'Quelles séances ?',o:['S03 et S04','S09 et S11','S08 et S10'],a:0,k:'S03 choix du consommateur, S04 coûts et marge.',w:'Ventes et coûts → S03 comportement d’achat, S04 coûts.'},
+ {e:'rona',t:'Évaluer la position concurrentielle de Rona',q:'Quel outil ?',o:['Les 5+1 forces de Porter','Le seuil de fermeture','Les règles d’origine'],a:0,k:'S09 : 5+1 forces et stratégies (coûts ou différenciation).',w:'Position concurrentielle → S09 modèle des 5+1 forces.'},
+ {e:'rona',t:'Construire des tableaux Power BI et des requêtes SQL',q:'Le cours suffit-il ?',o:['Non, insuffisant','Oui, suffisant'],a:0,k:'C’est un outil technique. Le cours ne l’enseigne pas.',w:'Question 2 → Power BI, SQL : outils pas vus en cours, à apprendre en formation.'},
+ {e:'rona',t:'Faire des tests A/B sur les prix',q:'Le cours suffit-il ?',o:['Non, insuffisant','Oui, suffisant'],a:0,k:'C’est une méthode statistique d’expérimentation, hors cours.',w:'Question 2 → tests A/B : méthode statistique non vue en cours.'},
+ {e:'sollio',t:'Sollio appartient à ses producteurs',q:'Quelle séance ?',o:['S10 gouvernance','S03 demande','S05 concurrence parfaite'],a:0,k:'Coopérative : relation de mandat, mécanismes de type clan, S10.',w:'Coopérative → S10 gouvernance : mandat entre membres et gestionnaires.'},
+ {e:'sollio',t:'Suivre les facteurs géopolitiques',q:'Quelle séance ?',o:['S11','S04','S08'],a:0,k:'S11 : accords de libre-échange (ACEUM, AECG), règles d’origine.',w:'Géopolitique → S11 intégration régionale et accords de libre-échange.'},
+ {e:'sollio',t:'Soutenir les négociations avec les fournisseurs',q:'Quelles séances ?',o:['S09 et S10','S03 et S05','S02 seulement'],a:0,k:'S09 pouvoir des fournisseurs, S10 coûts de transaction.',w:'Fournisseurs → S09 pouvoir de négociation, S10 coûts de transaction.'},
+ {e:'sollio',t:'Choisir de produire soi-même ou d’acheter',q:'Quelle théorie ?',o:['Les coûts de transaction','L’élasticité','Le dilemme du prisonnier'],a:0,k:'S10 Williamson : spécificité des actifs, fréquence, incertitude, durée.',w:'Faire ou faire faire → S10 coûts de transaction de Williamson.'},
+ {e:'sollio',t:'Évaluer le paysage concurrentiel',q:'Quels outils ?',o:['5+1 forces et IHH','Rm = Cm','Salaire minimum'],a:0,k:'S09 5+1 forces et groupes stratégiques, S02 indice IHH.',w:'Paysage concurrentiel → S09 5+1 forces, S02 IHH.'},
+ {e:'sollio',t:'Suivre les économies de coûts',q:'Quelle séance ?',o:['S04','S11','S08'],a:0,k:'S04 coût moyen et coût marginal, plus les économies d’échelle.',w:'Économies de coûts → S04 coût moyen, coût marginal.'},
+ {e:'sollio',t:'Les produits agricoles sont homogènes, avec beaucoup de producteurs',q:'Quelle structure ?',o:['Concurrence parfaite','Monopole','Oligopole'],a:0,k:'S05 : le prix est donné par le marché, P = Rm.',w:'Produits agricoles → S05 concurrence parfaite, prix donné.'},
+ {e:'sollio',t:'Gérer l’achat et le transport des intrants',q:'Dans la chaîne de valeur, c’est…',o:['la logistique entrante','une activité de soutien','hors chaîne de valeur'],a:0,k:'S09 chaîne de valeur : logistique entrante = activité principale.',w:'Approvisionnement → S09 chaîne de valeur, logistique entrante.'},
+ {e:'sollio',t:'Suivre des indicateurs logistiques comme l’OTD',q:'Le cours suffit-il ?',o:['Non, insuffisant','Oui, suffisant'],a:0,k:'C’est du vocabulaire de chaîne d’approvisionnement, hors cours.',w:'Question 2 → indicateurs logistiques : vocabulaire non vu en cours.'},
+ {e:'sollio',t:'Faire des prévisions de marché',q:'Le cours suffit-il ?',o:['Non, insuffisant','Oui, suffisant'],a:0,k:'Le cours explique l’offre et la demande, pas les méthodes de prévision.',w:'Question 2 → prévisions : méthodes statistiques non vues en cours.'},
+ {e:'cours',t:'Le piège du monopole',q:'Laquelle est vraie ?',o:['Rm < P et RM = P','RM < P','Rm = P'],a:0,k:'La recette moyenne est le prix. La recette marginale est plus basse.',w:'À retenir : RM = P, mais Rm < P.'},
+ {e:'cours',t:'Comment écrire une ligne de réponse ?',q:'Le bon ordre :',o:['Tâche → séance → concept → pourquoi','Séance → définition','Concept → exemple personnel'],a:0,k:'C’est le format demandé par la consigne.',w:'Ex. : Modèles de prix → S03 → élasticité → si |ε| > 1, baisser le prix monte la recette.'}
+];
+const N0=C.length, KEY='ecn-eclair';
+const lab={rona:'RONA · offre 1',sollio:'SOLLIO · offre 2',cours:'PIÈGE DU COURS'};
+let st=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!st||!Array.isArray(st.q)) st={q:[...Array(N0).keys()],res:{},good:0};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
+function bar(){ $('ec-bar').innerHTML=[...Array(N0).keys()].map(i=>`<i class="${st.res[i]===1?'ok':st.res[i]===0?'ko':(st.q[0]===i?'now':'')}"></i>`).join('');
+ const done=Object.values(st.res).filter(v=>v===1).length; $('ec-score').textContent=done+(done>1?' bonnes réponses':' bonne réponse')+' sur '+N0;
+ $('ec-count').textContent=st.q.length?('Carte '+(N0-st.q.length+1>N0?N0:Math.min(N0,Object.keys(st.res).length+1))+' sur '+N0):'Terminé'; }
+function shuffle(c){const idx=c.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}return idx;}
+function card(){ bar(); const z=$('ec-zone');
+ if(!st.q.length){const g=Object.values(st.res).filter(v=>v===1).length;
+  z.innerHTML=`<div class="ec-card"><span class="ec-tag cours">FIN</span><div class="ec-task"><span class="ec-pop">🎉</span> ${g} sur ${N0}</div><p class="ec-ask">Tu as revu toutes les tâches de Rona et de Sollio.</p><button class="ec-next" id="ec-again">Recommencer</button></div>`;
+  $('ec-again').onclick=()=>{st={q:[...Array(N0).keys()],res:{},good:0};save();card();};return;}
+ const i=st.q[0], c=C[i], ord=shuffle(c);
+ z.innerHTML=`<div class="ec-card"><span class="ec-tag ${c.e}">${lab[c.e]}</span><div class="ec-task">${c.t}</div><p class="ec-ask">${c.q}</p><div class="ec-opts">${ord.map(k=>`<button data-k="${k}">${c.o[k]}</button>`).join('')}</div><div id="ec-after"></div></div>`;
+ z.querySelectorAll('.ec-opts button').forEach(b=>b.onclick=()=>{
+  const k=+b.dataset.k, ok=k===c.a;
+  z.querySelectorAll('.ec-opts button').forEach(x=>{x.disabled=true;if(+x.dataset.k===c.a)x.classList.add('ok');});
+  if(!ok)b.classList.add('ko');
+  const first=!(i in st.res); if(first||ok) st.res[i]=ok?1:0;
+  st.q.shift(); if(!ok) st.q.splice(Math.min(3,st.q.length),0,i);
+  save(); bar();
+  $('ec-after').innerHTML=`<div class="ec-fb ${ok?'ok':'ko'}"><strong>${ok?'Oui !':'Pas tout à fait.'}</strong> ${c.k}<span class="ec-write">✍️ ${c.w}</span></div>${!ok?'<p class="ec-ask" style="margin:8px 0 0">Cette carte revient dans 3 cartes.</p>':''}<button class="ec-next" id="ec-next">Carte suivante ▶</button>`;
+  $('ec-next').focus({preventScroll:true}); $('ec-next').onclick=card;
+ });
+}
+const btn=document.querySelector('[data-tab="eclair"]'); if(btn) btn.addEventListener('click',card);
+if($('tab-eclair').classList.contains('on')) card(); else bar();
+document.addEventListener('keydown',ev=>{if(!$('tab-eclair').classList.contains('on'))return;const n=$('ec-next');if((ev.key==='Enter'||ev.key===' ')&&n&&document.activeElement===n)return;const bs=[...document.querySelectorAll('#tab-eclair .ec-opts button:not(:disabled)')];const d=parseInt(ev.key,10);if(d>=1&&d<=bs.length)bs[d-1].click();});
+})();
+</script>
+<!-- ===== fin examen éclair ===== -->
 </body>
 </html>
