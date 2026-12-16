@@ -518,6 +518,7 @@ document.getElementById('offres').innerHTML=top.map(card).join('')+`<details><su
 #tab-eclair .ec-fb.ok{background:var(--ok-soft)} #tab-eclair .ec-fb.ko{background:var(--bad-soft)}
 #tab-eclair .ec-write{display:block;margin-top:6px;font:600 .95rem/1.4 var(--mono);color:var(--ink)}
 #tab-eclair .ec-next{margin-top:14px;padding:12px 20px;border:3px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--paper);font:800 1.05rem var(--body);cursor:pointer}
+#tab-eclair .ec-decks{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}#tab-eclair .ec-decks button{padding:8px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--sheet);color:var(--ink);font-weight:700;cursor:pointer}#tab-eclair .ec-decks button.on{background:var(--ink);color:var(--paper)}
 #tab-eclair .ec-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 #tab-eclair .ec-pop{display:inline-block;animation:ec-pop .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes ec-pop{from{transform:scale(.3)}to{transform:scale(1)}}
@@ -525,7 +526,8 @@ document.getElementById('offres').innerHTML=top.map(card).join('')+`<details><su
 </style>
 <div class="tab" id="tab-eclair">
   <div class="sheet key">
-    <div class="ec-top"><div><span class="eyebrow">Examen éclair · tes 2 offres</span><h2>Une carte, une réponse</h2></div><strong id="ec-count">Carte 1 sur 20</strong></div>
+    <div class="ec-top"><div><span class="eyebrow" id="ec-eyebrow">Examen éclair</span><h2>Une carte, une réponse</h2></div><strong id="ec-count">Carte 1</strong></div>
+    <div class="ec-decks" id="ec-decks"><button data-d="mat">Matière du test</button><button data-d="off">Offres Rona et Sollio</button></div>
     <div class="ec-bar" id="ec-bar"></div>
     <span class="eyebrow" id="ec-score">0 bonne réponse</span>
   </div>
@@ -1199,21 +1201,52 @@ const C=[
  {e:'cours',t:'Le piège du monopole',q:'Laquelle est vraie ?',o:['Rm < P et RM = P','RM < P','Rm = P'],a:0,k:'La recette moyenne est le prix. La recette marginale est plus basse.',w:'À retenir : RM = P, mais Rm < P.'},
  {e:'cours',t:'Comment écrire une ligne de réponse ?',q:'Le bon ordre :',o:['Tâche → séance → concept → pourquoi','Séance → définition','Concept → exemple personnel'],a:0,k:'C’est le format demandé par la consigne.',w:'Ex. : Modèles de prix → S03 → élasticité → si |ε| > 1, baisser le prix monte la recette.'}
 ];
-const N0=C.length, KEY='ecn-eclair';
+const M=[
+ {e:'cours',s:'S05 · Vrai ou faux',t:'En concurrence parfaite, la recette marginale est égale à la recette moyenne.',o:['Vrai','Faux'],a:0,k:'Toutes les unités sont vendues au même prix de marché : Rm = RM = P.'},
+ {e:'cours',s:'S05 · Vrai ou faux',t:'À long terme, le seuil de fermeture est le minimum du coût variable moyen.',o:['Faux','Vrai'],a:0,k:'À long terme, tous les coûts sont variables : le seuil devient le minimum du coût moyen. Le min du CVM, c’est à court terme.'},
+ {e:'cours',s:'S07 · Vrai ou faux',t:'Un monopole peut demander un prix aussi élevé qu’il le veut.',o:['Faux','Vrai'],a:0,k:'Il reste limité par la courbe de demande : plus le prix monte, moins il vend.'},
+ {e:'cours',s:'S07 · Vrai ou faux',t:'En monopole, le prix est toujours plus élevé que la recette marginale.',o:['Vrai','Faux'],a:0,k:'Pour vendre une unité de plus, il doit baisser le prix de toutes les unités : Rm < P.'},
+ {e:'cours',s:'S07 · Vrai ou faux',t:'Il y a monopole naturel quand une seule firme peut servir tout le marché à un coût plus bas que plusieurs firmes.',o:['Vrai','Faux'],a:0,k:'C’est la définition du monopole naturel (souvent de grosses infrastructures).'},
+ {e:'cours',s:'S07 · Choix multiple',t:'Un monopole qui maximise son profit produit là où…',o:['Cm = Rm','Cm = P','P = CTM'],a:0,k:'Quantité : Cm = Rm. Ensuite seulement, il lit le prix sur la demande.'},
+ {e:'cours',s:'S07 · Choix multiple',t:'Un monopole fixe son prix…',o:['sur la courbe de demande, à la quantité où Cm = Rm','là où Cm = Rm','là où l’offre égale la demande'],a:0,k:'Piège classique : Cm = Rm donne la quantité, la demande donne le prix.'},
+ {e:'cours',s:'S07 · Choix multiple',t:'Par rapport à un marché en concurrence parfaite, un monopole…',o:['demande un prix plus élevé et produit moins','demande un prix plus faible et produit plus','demande un prix plus élevé et produit plus'],a:0,k:'Moins de quantité, prix plus haut : c’est le coût du pouvoir de marché.'},
+ {e:'cours',s:'S07 · Vrai ou faux',t:'Un tarif réduit selon l’âge est une discrimination parfaite des prix.',o:['Faux','Vrai'],a:0,k:'Par groupe (âge) = 3e degré. Parfaite = chaque client paie son maximum, comme un taxi qui négocie chaque course.'},
+ {e:'cours',s:'S07 · Choix multiple',t:'Cinéma moins cher pour enfants et aînés, billet d’avion moins cher avec la nuit du samedi. C’est de la discrimination des prix ?',o:['Oui, les deux','Seulement le cinéma','Aucun des deux'],a:0,k:'Les deux séparent les clients en groupes qui paient des prix différents.'},
+ {e:'cours',s:'S07 · Vrai ou faux',t:'Un cartel produit à peu près comme en concurrence parfaite.',o:['Faux','Vrai'],a:0,k:'Le cartel s’entend pour produire moins et vendre plus cher : il se rapproche du monopole.'},
+ {e:'cours',s:'S07 · Choix multiple',t:'Un équilibre de Nash se produit quand…',o:['chaque joueur fait au mieux, compte tenu de ce que font les autres','tous les joueurs respectent un accord de collusion','un joueur respecte l’accord jusqu’à ce que les autres trichent'],a:0,k:'Chacun choisit sa meilleure réponse aux stratégies des autres.'},
+ {e:'cours',s:'S07 · Choix multiple',t:'Dans le dilemme du prisonnier…',o:['l’intérêt personnel mène à un résultat collectif moins bon','le bien du groupe l’emporte','la société est gagnante'],a:0,k:'Chacun protège son intérêt, et tous finissent moins bien qu’en coopérant.'},
+ {e:'cours',s:'S07 · Choix multiple',t:'Un monopole réglementé avec un prix égal au coût moyen fait un profit économique…',o:['nul','positif','négatif'],a:0,k:'Prix = coût moyen : la recette couvre exactement tous les coûts.'},
+ {e:'cours',s:'S08 · Vrai ou faux',t:'Une hausse du salaire minimum et des cotisations sociales fait généralement baisser la demande de travail.',o:['Vrai','Faux'],a:0,k:'Le travail coûte plus cher aux entreprises : elles embauchent moins.'},
+ {e:'cours',s:'S08 · Choix multiple',t:'Pour produire de l’acier : les métallurgistes, les fonderies, le minerai de fer. Lesquels sont des facteurs de production ?',o:['Tous','Seulement les métallurgistes','Aucun'],a:0,k:'Travail, capital et matières premières sont tous des facteurs de production.'},
+ {e:'cours',s:'S10 · Choix multiple',t:'Lequel n’est PAS un coût de transaction ?',o:['Les salaires','La recherche de fournisseurs','La rédaction des contrats'],a:0,k:'Les salaires sont un coût de production.'},
+ {e:'cours',s:'S10 · Vrai ou faux',t:'Si les coûts de transaction avec un fournisseur montent beaucoup, l’entreprise devrait envisager de l’acheter.',o:['Vrai','Faux'],a:0,k:'Coûts de transaction élevés : on internalise (acquisition, fusion).'},
+ {e:'cours',s:'S10 · Vrai ou faux',t:'Selon la théorie des mandats, des coûts de complexité plus élevés poussent à externaliser.',o:['Vrai','Faux'],a:0,k:'Trop complexe à gérer à l’interne : on confie l’activité à l’extérieur.'},
+ {e:'cours',s:'S10 · Choix multiple',t:'Selon Williamson, les coûts de transaction dépendent de…',o:['la spécificité des actifs, la fréquence, l’incertitude et la durée','la taille de l’entreprise seulement','le prix du produit'],a:0,k:'Retiens les 4 : spécificité, fréquence, incertitude, durée.'},
+ {e:'cours',s:'S10 · Choix multiple',t:'Valeurs partagées, confiance, normes informelles : mécanisme de type…',o:['clan','marché','hiérarchie'],a:0,k:'Marché = prix et primes. Hiérarchie = règles et budgets. Clan = valeurs et confiance.'},
+ {e:'cours',s:'S09 · Choix multiple',t:'Quelles stratégies à la naissance, puis au déclin de la firme ?',o:['Différenciation, puis domination par les coûts','Domination par les coûts, puis différenciation','On ne sait jamais'],a:0,k:'Au début on se distingue, à la fin on se bat sur les coûts.'},
+ {e:'cours',s:'S09 · Vrai ou faux',t:'On peut contrer la menace des entrants avec un prix non rentable pour eux et du lobbying.',o:['Vrai','Faux'],a:0,k:'Ce sont deux réponses citées dans le cours face aux nouveaux entrants.'},
+ {e:'cours',s:'S10 · Choix multiple',t:'Économies d’échelle et économies d’envergure…',o:['les deux baissent le coût moyen','seules les économies d’échelle le baissent','l’une est l’inverse de l’autre'],a:0,k:'Échelle : par le volume. Envergure : par la production jointe (actifs partagés).'},
+ {e:'cours',s:'S11 · Vrai ou faux',t:'La mondialisation et les blocs économiques régionaux n’ont pas de lien.',o:['Faux','Vrai'],a:0,k:'L’intégration régionale fait partie de la mondialisation et en est une étape.'},
+ {e:'cours',s:'S11 · Vrai ou faux',t:'Les règles d’origine disent quand un produit est « originaire » de la zone et profite des droits réduits.',o:['Vrai','Faux'],a:0,k:'C’est la définition. Exemples : ACEUM et AECG.'},
+ {e:'cours',s:'S11 · Choix multiple',t:'Après la zone de libre-échange, le degré suivant d’intégration est…',o:['l’union douanière','le marché commun','l’union politique'],a:0,k:'Zone de libre-échange, union douanière, marché commun, union économique et monétaire, union politique.'}
+];
+const DECKS={mat:M,off:C};let deck=localStorage.getItem('ecn-eclair-deck')||'mat';let CC=DECKS[deck],N0=CC.length,KEY='ecn-eclair-'+deck;
 const lab={rona:'RONA · offre 1',sollio:'SOLLIO · offre 2',cours:'PIÈGE DU COURS'};
-let st=JSON.parse(localStorage.getItem(KEY)||'null');
-if(!st||!Array.isArray(st.q)) st={q:[...Array(N0).keys()],res:{},good:0};
+let st;function load(){CC=DECKS[deck];N0=CC.length;KEY='ecn-eclair-'+deck;st=JSON.parse(localStorage.getItem(KEY)||'null');if(!st||!Array.isArray(st.q)||Object.keys(st.res||{}).some(k=>+k>=N0))st={q:[...Array(N0).keys()],res:{},good:0};
+ document.querySelectorAll('#ec-decks button').forEach(b=>b.classList.toggle('on',b.dataset.d===deck));$('ec-eyebrow').textContent=deck==='mat'?'Examen éclair · questions des révisions (Quiz II et séances 9 à 12)':'Examen éclair · tes 2 offres';}
+load();
+document.querySelectorAll('#ec-decks button').forEach(b=>b.onclick=()=>{deck=b.dataset.d;localStorage.setItem('ecn-eclair-deck',deck);load();card();});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
 function bar(){ $('ec-bar').innerHTML=[...Array(N0).keys()].map(i=>`<i class="${st.res[i]===1?'ok':st.res[i]===0?'ko':(st.q[0]===i?'now':'')}"></i>`).join('');
  const done=Object.values(st.res).filter(v=>v===1).length; $('ec-score').textContent=done+(done>1?' bonnes réponses':' bonne réponse')+' sur '+N0;
- $('ec-count').textContent=st.q.length?('Carte '+(N0-st.q.length+1>N0?N0:Math.min(N0,Object.keys(st.res).length+1))+' sur '+N0):'Terminé'; }
+ $('ec-count').textContent=st.q.length?('Carte '+Math.min(N0,Object.keys(st.res).length+1)+' sur '+N0):'Terminé'; }
 function shuffle(c){const idx=c.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}return idx;}
 function card(){ bar(); const z=$('ec-zone');
  if(!st.q.length){const g=Object.values(st.res).filter(v=>v===1).length;
-  z.innerHTML=`<div class="ec-card"><span class="ec-tag cours">FIN</span><div class="ec-task"><span class="ec-pop">🎉</span> ${g} sur ${N0}</div><p class="ec-ask">Tu as revu toutes les tâches de Rona et de Sollio.</p><button class="ec-next" id="ec-again">Recommencer</button></div>`;
+  z.innerHTML=`<div class="ec-card"><span class="ec-tag cours">FIN</span><div class="ec-task"><span class="ec-pop">🎉</span> ${g} sur ${N0}</div><p class="ec-ask">${deck==='mat'?'Tu as fait toutes les questions des révisions.':'Tu as revu toutes les tâches de Rona et de Sollio.'}</p><button class="ec-next" id="ec-again">Recommencer</button></div>`;
   $('ec-again').onclick=()=>{st={q:[...Array(N0).keys()],res:{},good:0};save();card();};return;}
- const i=st.q[0], c=C[i], ord=shuffle(c);
- z.innerHTML=`<div class="ec-card"><span class="ec-tag ${c.e}">${lab[c.e]}</span><div class="ec-task">${c.t}</div><p class="ec-ask">${c.q}</p><div class="ec-opts">${ord.map(k=>`<button data-k="${k}">${c.o[k]}</button>`).join('')}</div><div id="ec-after"></div></div>`;
+ const i=st.q[0], c=CC[i], ord=shuffle(c);
+ z.innerHTML=`<div class="ec-card"><span class="ec-tag ${c.e}">${c.s||lab[c.e]}</span><div class="ec-task">${c.t}</div>${c.q?`<p class="ec-ask">${c.q}</p>`:''}<div class="ec-opts">${ord.map(k=>`<button data-k="${k}">${c.o[k]}</button>`).join('')}</div><div id="ec-after"></div></div>`;
  z.querySelectorAll('.ec-opts button').forEach(b=>b.onclick=()=>{
   const k=+b.dataset.k, ok=k===c.a;
   z.querySelectorAll('.ec-opts button').forEach(x=>{x.disabled=true;if(+x.dataset.k===c.a)x.classList.add('ok');});
@@ -1221,7 +1254,7 @@ function card(){ bar(); const z=$('ec-zone');
   const first=!(i in st.res); if(first||ok) st.res[i]=ok?1:0;
   st.q.shift(); if(!ok) st.q.splice(Math.min(3,st.q.length),0,i);
   save(); bar();
-  $('ec-after').innerHTML=`<div class="ec-fb ${ok?'ok':'ko'}"><strong>${ok?'Oui !':'Pas tout à fait.'}</strong> ${c.k}<span class="ec-write">✍️ ${c.w}</span></div>${!ok?'<p class="ec-ask" style="margin:8px 0 0">Cette carte revient dans 3 cartes.</p>':''}<button class="ec-next" id="ec-next">Carte suivante ▶</button>`;
+  $('ec-after').innerHTML=`<div class="ec-fb ${ok?'ok':'ko'}"><strong>${ok?'Oui !':'Pas tout à fait.'}</strong> ${c.k}${c.w?`<span class="ec-write">✍️ ${c.w}</span>`:''}</div>${!ok?'<p class="ec-ask" style="margin:8px 0 0">Cette carte revient dans 3 cartes.</p>':''}<button class="ec-next" id="ec-next">Carte suivante ▶</button>`;
   $('ec-next').focus({preventScroll:true}); $('ec-next').onclick=card;
  });
 }
