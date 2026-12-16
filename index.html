@@ -292,6 +292,11 @@ const OFFRES=[
    ['Le choix du consommateur explique quoi et combien les clients achètent selon leurs goûts et leur budget. Les coûts disent ce que chaque vente rapporte vraiment : marge = prix − coût.','Un outil très vendu mais avec une petite marge peut rapporter moins qu’un outil moins vendu avec une grosse marge.'],
    ['Le profit est au maximum quand la dernière unité vendue rapporte autant qu’elle coûte : Rm = Cm. Si le coût monte, le Cm monte, donc le bon prix monte aussi.','Le prix du bois augmente chez le fournisseur : le Cm des planches monte, Rona revoit leur prix.'],
    ['Les 5+1 forces montrent qui a du pouvoir dans le secteur. La stratégie (coûts les plus bas ou différenciation) dit comment Rona gagne. L’équilibre de Nash : chaque chaîne choisit son prix en tenant compte des autres.','Rona peut miser sur le conseil et le service aux pros (différenciation) plutôt que sur le prix le plus bas.']],
+  mpq:[
+   ['Le cours explique l’élasticité et la marge, mais pas les outils pour aller chercher et traiter les données de ventes. Sans SQL ni Power BI, l’analyste ne peut pas calculer ces chiffres sur des milliers de produits.','Il me faudrait une formation en SQL et en Power BI ou Tableau.'],
+   ['Le cours dit qu’une baisse de prix change la quantité vendue, mais pas comment le prouver. Un test A/B compare deux prix sur deux groupes de magasins : c’est une méthode statistique, pas vue en cours.','Il me faudrait un cours de statistique : tests A/B et tests d’hypothèse.'],
+   ['Le cours donne la formule de l’élasticité avec deux points. Sur de vraies données, il faut l’estimer avec une régression (économétrie) et des modèles de prévision.','Il me faudrait l’économétrie : régression pour estimer l’élasticité.'],
+   ['Encadrer des analystes, c’est du leadership et de la gestion d’équipe. Le cours de microéconomie n’en parle pas.','Il me faudrait un cours de gestion des personnes ou de l’expérience de mentorat.']],
   lien:'Pour toi : avec un pouvoir d’achat bas, la demande de pain haricots est élastique. Un prix trop haut fait fuir les clients.'},
  {k:'exam1',n:'Sollio Agriculture – Analyste de marché, chaîne d’approvisionnement',tag:'Ton offre 2',
   ent:['Le plus grand réseau agricole au Canada, créé par et pour les producteurs il y a plus de 100 ans : une coopérative','Bureaux à Montréal et St-Hubert, partenaires comme Olymel et BMR','Le poste : analyste de marché de la chaîne d’approvisionnement, relève du gestionnaire Affaires et optimisation'],
@@ -311,6 +316,11 @@ const OFFRES=[
    ['Moins il y a de fournisseurs, plus ils ont de pouvoir sur le prix. Les coûts de transaction (chercher, négocier, surveiller) disent s’il vaut mieux acheter au marché, signer un contrat long ou faire soi-même.','Pour un intrant rare, acheté souvent, Sollio a intérêt à un contrat de long terme avec le fournisseur.'],
    ['Acheter et transporter en plus grande quantité baisse le coût moyen : économies d’échelle. Partager camions et entrepôts entre plusieurs produits : économies d’envergure.','Un camion plein d’engrais et de semences coûte moins par tonne qu’un camion à moitié vide.'],
    ['L’approvisionnement est la logistique entrante de la chaîne de valeur. L’améliorer baisse les coûts ou améliore le service, et ça crée un avantage concurrentiel.','Livrer les semences à temps au printemps, c’est un vrai avantage pour les producteurs membres.']],
+  mpq:[
+   ['Le cours explique l’offre, la demande et les coûts, mais pas les outils pour suivre ces chiffres chaque semaine. Il faut savoir construire des tableaux de bord et interroger une base de données.','Il me faudrait une formation en Power BI ou Tableau, et en bases de données.'],
+   ['OTD (livraisons à temps) et ADL sont des indicateurs de logistique. Le cours voit la chaîne de valeur de Porter, mais pas la mesure de la performance d’une chaîne d’approvisionnement.','Il me faudrait un cours de gestion de la chaîne d’approvisionnement.'],
+   ['Le cours montre comment l’offre et la demande bougent, mais pas comment prévoir les chiffres de l’an prochain. Prévoir demande des méthodes statistiques : séries chronologiques, régression.','Il me faudrait un cours de prévision et de statistique.'],
+   ['Le cours parle des accords de libre-échange et des règles d’origine en général, pas des lois et normes précises du secteur agricole et du transport.','Il me faudrait de la formation en droit et conformité réglementaire de l’agroalimentaire.']],
   lien:'Pour toi : l’achat et le transport des haricots, c’est ta logistique entrante. Peu de fournisseurs = pouvoir des fournisseurs fort.'},
  {k:'exam3',n:'Groupe Grandio – Analyste en performance commerciale (alimentation)',tag:'Alternative',
   map:[
@@ -357,7 +367,7 @@ const card=o=>`
    ${o.pq?'<p class="pq-tip">👆 Touche une tâche pour voir le « parce que ».</p>':''}
    ${o.map.map(([t,s],i)=>o.pq&&o.pq[i]?`<details class="sheet pq-d" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--shadow)"><summary><strong>${esc(t)}</strong><br><span style="color:var(--demand)">→ ${esc(s)}</span><span class="pq-more">Parce que… ▾</span></summary><div class="pq-why"><p><b>Parce que :</b> ${esc(o.pq[i][0])}</p><p><b>Exemple :</b> ${esc(o.pq[i][1])}</p></div></details>`:`<div class="sheet" style="margin:6px 0;padding:9px 12px;box-shadow:3px 3px 0 var(--shadow)"><strong>${esc(t)}</strong><br><span style="color:var(--demand)">→ ${esc(s)}</span></div>`).join('')}
    <p class="eyebrow" style="margin:14px 0 4px">Question 2 : connaissances insuffisantes</p>
-   <div class="sheet warn" style="margin:6px 0;padding:9px 12px">${o.manque.map(m=>'• '+esc(m)).join('<br>')}</div>
+   ${o.mpq?'<p class="pq-tip">👆 Touche un manque pour voir le « parce que » et ce qu’il faudrait apprendre.</p>'+o.manque.map((m,i)=>o.mpq[i]?`<details class="sheet warn pq-d" style="margin:6px 0;padding:9px 12px"><summary><strong>${esc(m)}</strong><span class="pq-more">Parce que… ▾</span></summary><div class="pq-why"><p><b>Parce que :</b> ${esc(o.mpq[i][0])}</p><p><b>À écrire :</b> ${esc(o.mpq[i][1])}</p></div></details>`:`<div class="sheet warn" style="margin:6px 0;padding:9px 12px">• ${esc(m)}</div>`).join(''):`<div class="sheet warn" style="margin:6px 0;padding:9px 12px">${o.manque.map(m=>'• '+esc(m)).join('<br>')}</div>`}
    ${o.lien?`<p style="margin:8px 0 0"><em>${esc(o.lien)}</em></p>`:''}
    <div class="check"><input type="checkbox" data-k="${o.k}"><span>Je peux expliquer cette offre sans regarder</span></div>
   </div>
@@ -1395,6 +1405,8 @@ window.ecnAccOpen=function(i,sub){const d=document.querySelectorAll('#offres > d
 #p3 .p3-go{grid-column:1/-1;background:var(--hl)}
 #p3 details{margin:8px 0;padding:8px 10px;border:2px dashed var(--ink);border-radius:10px}
 #p3 summary{cursor:pointer;font-weight:800}
+#p3 details.p3-pieges{border-style:solid;background:var(--hl)}
+
 #p3 .p3-small{margin-top:10px;font-size:.85rem;text-align:right}
 #p3 .p3-small a{color:inherit;cursor:pointer;text-decoration:underline}
 </style>
@@ -1433,6 +1445,7 @@ function draw(){
  const b=B[S.i],done=B.slice(0,S.i).reduce((a,x)=>a+x.m,0);
  box.innerHTML=`<div class="p3-top"><span>Plan de 3 h · bloc ${S.i+1} sur ${B.length}</span><span>${b.m} min</span></div>
  <div class="p3-bar"><i style="width:${Math.round(done/total*100)}%"></i></div>
+ <details class="p3-pieges"><summary>⚠️ Les 3 pièges de l’examen</summary><p><b>1. Ne t’arrête pas au numéro.</b> « S05 » seul ne vaut rien : écris la séance, le concept et le « parce que ».</p><p><b>2. Une ligne par tâche :</b> tâche → séance → concept → parce que, avec un exemple de l’entreprise.</p><p><b>3. Question 2 : sois précise.</b> Nomme l’outil ou la méthode qui manque (SQL, Power BI, test A/B, régression, prévision), dis pourquoi le cours ne suffit pas et ce qu’il faudrait apprendre.</p></details>
  <h3>${b.t}</h3><p class="p3-do">${b.d}</p>
  ${b.check?'<details><summary>Vérifie : l’inflation baisse quoi ?</summary><p>Le <b>pouvoir d’achat</b> (le revenu réel), pas le revenu en dollars. Avec le même salaire, on achète moins : la droite de budget recule (S03).</p></details>':''}
  <div class="p3-clock" id="p3-clock">${fmt(remain())}</div>
